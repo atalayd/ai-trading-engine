@@ -21,6 +21,7 @@ import type { SimulatedBroker } from "../lib/demo/simulatedBroker.js";
 import { createCockpitApp } from "../cockpit/app.js";
 import { loadIncludedResults } from "../cockpit/includedResults.js";
 import { errorMessage } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
 
 const PORT = Number(process.env["COCKPIT_PORT"] ?? 8787);
 const HOST = "127.0.0.1";
@@ -46,7 +47,12 @@ let connectionNote: string;
 
 if (setup.mode === "demo") {
   sim = loadSimulatedBroker(store);
-  if (await seedDemoIfEmpty(store, sim)) console.log("Created the demo account and example bots.");
+  // The first-run replay opens and closes dozens of spreads; keep those out of the console.
+  const level = logger.level;
+  logger.level = "warn";
+  const seeded = await seedDemoIfEmpty(store, sim);
+  logger.level = level;
+  if (seeded) console.log("Created the demo account and example bots.");
   broker = sim;
   connectionNote = "Demo mode: simulated account, sample data";
 } else {

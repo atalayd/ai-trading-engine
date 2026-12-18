@@ -24,8 +24,8 @@ h1{font-size:20px;margin:0;letter-spacing:.2px;display:flex;align-items:center;g
 
 .tabs{display:flex;gap:4px;margin:18px 0 14px;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 15px;cursor:pointer;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap;flex:none;transition:color .15s}
-.tab:hover{color:var(--fg);filter:none}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 15px;cursor:pointer;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap;flex:none;transition:color .15s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.tab:hover{color:var(--fg);filter:none}}
 .tab.on{color:var(--fg);border-bottom-color:var(--accent)}
 .panel{display:none}
 .panel.on{display:block;animation:fade .25s var(--ease-out)}
