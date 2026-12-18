@@ -179,7 +179,7 @@ export async function probeMimo(): Promise<string> {
     const ok = /ok/i.test(r.raw);
     return `MiMo: ${ok ? "OK" : "responded"} via ${getMimoBaseUrl()} (${getMimoModel()})`;
   } catch (err) {
-    return `MiMo: FAILED via ${getMimoBaseUrl()} (${getMimoModel()}) — ${err instanceof Error ? err.message : String(err)}`;
+    return `MiMo: FAILED via ${getMimoBaseUrl()} (${getMimoModel()}): ${err instanceof Error ? err.message : String(err)}`;
   }
 }
 

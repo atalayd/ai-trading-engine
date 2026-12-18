@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   const dates = daily.map((b) => b.t).filter((t) => t >= start && t <= end).sort();
   console.log(`${symbol}: ${dates.length} trading days ${dates[0]} .. ${dates[dates.length - 1]}`);
   if (dates.length === 0) {
-    console.log("No trading days in range — check BT_START/BT_END.");
+    console.log("No trading days in range. Check BT_START/BT_END.");
     store.close();
     return;
   }
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
   const missingPct = (missing / dates.length) * 100;
   console.log(`Data completeness: ${(100 - missingPct).toFixed(1)}% (${missing}/${dates.length} dates missing chains)`);
   if (missingPct > 5) {
-    console.log(`\n⛔ ABORT: ${missingPct.toFixed(1)}% of dates have no chain — results would be UNRELIABLE. Re-run WITHOUT other concurrent AV jobs (the 70/min limit is shared).`);
+    console.log(`\nABORT: ${missingPct.toFixed(1)}% of dates have no chain, so results would be UNRELIABLE. Re-run WITHOUT other concurrent AV jobs (the 70/min limit is shared).`);
     store.close();
     return;
   }
@@ -110,7 +110,7 @@ async function main(): Promise<void> {
     maxDrawdownPct: result.maxDrawdownPct,
     totalReturnPct: result.totalReturnPct,
   });
-  console.log(`PROMOTION GATE: ${gate.pass ? "PASS ✅" : "FAIL ❌"}${gate.pass ? "" : "  — " + gate.reasons.join("; ")}`);
+  console.log(`PROMOTION GATE: ${gate.pass ? "PASS" : "FAIL"}${gate.pass ? "" : "  " + gate.reasons.join("; ")}`);
   store.close();
 }
 

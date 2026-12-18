@@ -46,7 +46,7 @@ export function deterministicSuggestion(symbol: string, inputs: JudgeInput[]): A
     });
   if (strong.length === 0) {
     return {
-      recommendation: `No strategy shows a reliable edge on ${symbol} right now — don't trade it.`,
+      recommendation: `No strategy passed the gate on ${symbol} with healthy recent results, so a bot should not trade it.`,
       useStrategies: [],
       confidence: "high",
       rationale: "No strategy passed the deterministic gate (trades, profit factor, drawdown, expectancy) with healthy recent performance.",
@@ -55,7 +55,7 @@ export function deterministicSuggestion(symbol: string, inputs: JudgeInput[]): A
   }
   const best = strong[0]!;
   return {
-    recommendation: `Trade ${symbol} with ${best.strategy}.`,
+    recommendation: `Best strategy that passed the gate on ${symbol}: ${best.strategy}.`,
     useStrategies: [best.strategy],
     confidence: strong.length > 1 ? "medium" : "high",
     rationale: `${best.strategy} passed the gate with the best risk-adjusted score (Sharpe×profit-factor) across the full window.`,
@@ -93,7 +93,7 @@ export async function judgeStrategies(symbol: string, inputs: JudgeInput[]): Pro
   });
 
   const system =
-    "You are a disciplined quant trading advisor. You ADVISE only — a deterministic gate decides what may trade. " +
+    "You are a disciplined quant trading advisor. You ADVISE only; a deterministic gate decides what may trade. " +
     "Given backtest metrics for one asset across strategies, recommend which strategy (or a small combo) to actually trade, " +
     "favoring those that PASS the gate AND are healthy in RECENT windows (1M/3M), not just over the full period. " +
     "Be honest: if nothing has an edge, say so. Reply with ONLY JSON: " +

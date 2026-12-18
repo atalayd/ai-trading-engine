@@ -29,7 +29,7 @@ describe("deterministicSuggestion (gate-derived recommendation)", () => {
       input("ema_pullback", "weak", false, -4.6, -0.5, 0.34),
     ]);
     expect(s.useStrategies).toEqual([]);
-    expect(s.recommendation.toLowerCase()).toContain("don't trade");
+    expect(s.recommendation.toLowerCase()).toContain("should not trade");
     expect(s.confidence).toBe("high");
   });
 });

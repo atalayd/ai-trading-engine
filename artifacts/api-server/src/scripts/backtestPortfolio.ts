@@ -51,7 +51,7 @@ function summarize(label: string, r: { finalEquity: number; totalReturnPct: numb
   const pf = gl > 0 ? Math.round((gp / gl) * 100) / 100 : gp > 0 ? Infinity : null;
   const gate = evaluatePromotionGate({ tradeCount: r.tradeCount, profitFactor: pf, expectancyUsd: r.expectancyUsd, maxDrawdownPct: r.maxDrawdownPct, totalReturnPct: r.totalReturnPct });
   console.log(`\n${label}`);
-  console.log(`  return ${r.totalReturnPct}%  trades ${r.tradeCount}  win ${r.winRatePct}%  PF ${pf}  maxDD ${r.maxDrawdownPct}%  Sharpe ${r.sharpe}  → GATE ${gate.pass ? "PASS ✅" : "FAIL ❌ (" + gate.reasons.join("; ") + ")"}`);
+  console.log(`  return ${r.totalReturnPct}%  trades ${r.tradeCount}  win ${r.winRatePct}%  PF ${pf}  maxDD ${r.maxDrawdownPct}%  Sharpe ${r.sharpe}  → GATE ${gate.pass ? "PASS PASS" : "FAIL FAIL (" + gate.reasons.join("; ") + ")"}`);
 }
 
 async function main(): Promise<void> {
@@ -65,7 +65,7 @@ async function main(): Promise<void> {
     const { dates, map, completePct } = await loadChains(store, symbol, start, end);
     console.log(`${symbol}: ${dates.length} days, ${completePct.toFixed(1)}% complete`);
     if (completePct < 95) {
-      console.log(`\n⛔ ABORT: ${symbol} only ${completePct.toFixed(1)}% complete — re-run without concurrent AV jobs.`);
+      console.log(`\nABORT: ${symbol} only ${completePct.toFixed(1)}% complete. Re-run without concurrent AV jobs.`);
       store.close();
       return;
     }
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
   const masterDates = [...new Set(symbols.flatMap((s) => loaded.get(s)!.dates))].sort();
   const legs: PortfolioLeg[] = symbols.map((s) => ({ symbol: s, getChain: (d: string) => loaded.get(s)!.map.get(d) ?? [] }));
   const port = runPortfolioVolPremiumBacktest({ allDates: masterDates, legs, minIvRank, ...COMMON });
-  summarize(`[PORTFOLIO ${symbols.join("+")} — shared capital]`, port);
+  summarize(`[PORTFOLIO ${symbols.join("+")}, shared capital]`, port);
   console.log(`  trades by symbol: ${JSON.stringify(port.tradesBySymbol)}`);
   store.close();
 }
