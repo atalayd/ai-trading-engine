@@ -80,10 +80,12 @@ export function runBarStrategyBacktest(cfg: BarBacktestConfig): BarBacktestResul
     pos = null;
   };
 
+  const history: Bar[] = [];
   for (let i = 0; i < cfg.bars.length; i++) {
     const bar = cfg.bars[i]!;
-    // The strategy reads only indices ≤ i (its contract); pass the full array for speed.
-    const sig = cfg.strategy.evaluate({ bars: cfg.bars, i, position: pos });
+    // Append the current bar without exposing future observations or copying the whole prefix.
+    history.push(bar);
+    const sig = cfg.strategy.evaluate({ bars: history, i, position: pos });
 
     if (pos) {
       if (sig.action === "exit") {

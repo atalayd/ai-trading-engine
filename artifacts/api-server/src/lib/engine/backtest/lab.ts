@@ -6,20 +6,18 @@
 
 import type { Store, BarRow } from "../../storage/sqliteStore.js";
 import type { Bar } from "../strategies/types.js";
-import { runBarStrategyBacktest, type BarBacktestResult } from "./barStrategyBacktest.js";
-import { sliceByTimeframe, type TimeframeReport, type TimeframeGateConfig, DEFAULT_TF_GATE } from "./timeframeSlicer.js";
+import { runBarStrategyBacktest } from "./barStrategyBacktest.js";
+import { sliceByTimeframe, type TimeframeReport } from "./timeframeSlicer.js";
 import {
-  getAllStrategies,
   getStrategiesForAsset,
   createEnsembleCombinations,
   getStrategyById,
-  isVolPremiumStrategy,
   VOL_PREMIUM_STRATEGY_ID,
   type AssetClass,
   type StrategyEntry,
 } from "../strategies/registry.js";
 import { AGGRESSIVE_LIMITS, CONSERVATIVE_LIMITS, type RiskLimits } from "../riskEngine.js";
-import { evaluatePromotionGate, DEFAULT_GATE } from "./promotionGate.js";
+import { evaluatePromotionGate } from "./promotionGate.js";
 import { getDailyAdjusted, getIntraday, getCryptoIntraday, getHistoricalOptions, type Interval } from "../../data/alphaVantage.js";
 import { runVolPremiumBacktest } from "./volPremiumBacktest.js";
 import type { ChainContract } from "../strategies/volPremium.js";
@@ -75,13 +73,19 @@ function resolveStrategies(req: LabRequest): StrategyEntry[] {
     const combos = createEnsembleCombinations(req.assetClass);
     return [...base, ...combos];
   }
+  // Ensemble ids are generated per market, so look those up among the market's combinations.
+  const ensembles = createEnsembleCombinations(req.assetClass);
   return req.strategies
-    .map((id) => getStrategyById(id))
+    .map((id) => getStrategyById(id) ?? ensembles.find((e) => e.id === id))
     .filter((s): s is StrategyEntry => s != null && s.assetClasses.includes(req.assetClass));
 }
 
-/** Compute Monte-Carlo robustness by shuffling trade returns. */
-function monteCarloShuffle(
+/**
+ * Monte-Carlo robustness: rebuild the run many times by drawing trades at random
+ * with replacement (a bootstrap). Reordering alone cannot change a compounded
+ * result, so sampling with replacement is what produces a range of outcomes.
+ */
+export function monteCarloShuffle(
   trades: { pnlUsd: number }[],
   startingEquity: number,
   shuffleCount = 1000,
@@ -103,15 +107,10 @@ function monteCarloShuffle(
   const finals: number[] = [];
 
   for (let n = 0; n < shuffleCount; n++) {
-    // Fisher-Yates shuffle
-    const shuffled = [...returns];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!] as [number, number];
-    }
-    // Cumulative return
     let cum = 1;
-    for (const r of shuffled) cum *= (1 + r);
+    for (let i = 0; i < returns.length; i++) {
+      cum *= 1 + returns[Math.floor(rand() * returns.length)]!;
+    }
     finals.push((cum - 1) * 100);
   }
 
@@ -170,7 +169,7 @@ export async function runLab(
       symbolCompleteness.get(symbol)!.push(completenessPct);
 
       if (bars.length < 50) {
-        const msg = `${symbol}: only ${bars.length} bars found — need at least 50 for backtesting`;
+        const msg = `${symbol}: only ${bars.length} bars found, and a backtest needs at least 50`;
         warnings.push(msg);
         for (const strat of strategies) {
           done++;
@@ -194,7 +193,7 @@ export async function runLab(
         }
       }
     } catch (err) {
-      const errMsg = `${symbol}: data fetch failed — ${err instanceof Error ? err.message : String(err)}`;
+      const errMsg = `${symbol}: data fetch failed: ${err instanceof Error ? err.message : String(err)}`;
       warnings.push(errMsg);
       for (const strat of strategies) {
         done++;
@@ -290,14 +289,14 @@ async function runVolPremiumLab(
   const endDate = req.endISO.slice(0, 10);
 
   // 1) Trading dates from daily bars (cache → fetch).
-  let dailyRows = store.getBars(symbol, "1day", req.startISO, req.endISO);
+  let dailyRows = cachedBars(store, symbol, "1day", req);
   if (dailyRows.length < 20) {
     await fetchDailyBars(store, symbol, req, warnings);
-    dailyRows = store.getBars(symbol, "1day", req.startISO, req.endISO);
+    dailyRows = cachedBars(store, symbol, "1day", req);
   }
   const dates = dailyRows.map((r) => r.t.slice(0, 10)).filter((t) => t >= startDate && t <= endDate).sort();
   if (dates.length < 20) {
-    return { result: errorResult(symbol, VOL_PREMIUM_STRATEGY_ID, `${symbol}: only ${dates.length} trading days — need ≥20`), completenessPct: 0 };
+    return { result: errorResult(symbol, VOL_PREMIUM_STRATEGY_ID, `${symbol}: only ${dates.length} trading days, and a backtest needs at least 20`), completenessPct: 0 };
   }
 
   // 2) Ensure each day's chain is cached (sequential — shared AV rate limit), build map.
@@ -327,7 +326,7 @@ async function runVolPremiumLab(
   const missing = dates.filter((d) => (map.get(d) ?? []).length === 0).length;
   const completenessPct = dates.length ? Math.round((1 - missing / dates.length) * 100) : 0;
   if (completenessPct < 95) {
-    warnings.push(`${symbol} vol-premium: only ${completenessPct}% of dates have option chains — result may be unreliable (re-run to fetch the rest; AV is rate-limited).`);
+    warnings.push(`${symbol} vol-premium: only ${completenessPct}% of dates have option chains, so the result may be unreliable (re-run to fetch the rest; AV is rate-limited).`);
   }
 
   // 4) Run the validated harness.
@@ -346,8 +345,14 @@ async function runVolPremiumLab(
     rollDte: 21,
   });
 
-  // 5) Slice by timeframe + gate + Monte-Carlo.
-  const report = sliceByTimeframe(bt.equityCurve, bt.trades);
+  return { result: evaluateVolPremiumResult(symbol, bt), completenessPct };
+}
+
+/** Use the same checks and report for a cached run or an injected option-chain fixture. */
+export function evaluateVolPremiumResult(
+  symbol: string,
+  bt: ReturnType<typeof runVolPremiumBacktest>,
+): StrategyResult {
   const monteCarlo = monteCarloShuffle(bt.trades.map((t) => ({ pnlUsd: t.pnlUsd })), bt.startingEquity);
   const gp = bt.trades.filter((t) => t.pnlUsd > 0).reduce((s, t) => s + t.pnlUsd, 0);
   const gl = -bt.trades.filter((t) => t.pnlUsd < 0).reduce((s, t) => s + t.pnlUsd, 0);
@@ -360,10 +365,27 @@ async function runVolPremiumLab(
     totalReturnPct: bt.totalReturnPct,
   });
 
-  return {
-    result: { symbol, strategy: VOL_PREMIUM_STRATEGY_ID, report, equityCurve: bt.equityCurve, trades: bt.trades, gateVerdict, monteCarlo },
-    completenessPct,
+  const report = sliceByTimeframe(bt.equityCurve, bt.trades, { fullRunGate: gateVerdict });
+  return { symbol, strategy: VOL_PREMIUM_STRATEGY_ID, report, equityCurve: bt.equityCurve, trades: bt.trades, gateVerdict, monteCarlo };
+}
+
+// The provider returns YYYY-MM-DD or YYYY-MM-DD HH:mm:ss. ISO requests
+// use a T separator. Compare the same calendar fields in both cases.
+function inRequestedRange(req: LabRequest): (bar: Bar) => boolean {
+  const key = (t: string) => t.replace(" ", "T").replace(/(?:\.000)?Z$/, "");
+  const start = key(req.startISO);
+  const end = key(req.endISO);
+  return ({ t }) => {
+    if (t.length === 10) return t >= start.slice(0, 10) && t <= end.slice(0, 10);
+    const time = key(t);
+    return time >= start && time <= (end.length === 10 ? end + "T23:59:59.999" : end);
   };
+}
+
+function cachedBars(store: Store, symbol: string, interval: string, req: LabRequest): BarRow[] {
+  // SQLite compares raw text, so query both boundary days before filtering by time.
+  return store.getBars(symbol, interval, req.startISO.slice(0, 10), req.endISO.slice(0, 10) + "T23:59:59Z")
+    .filter(inRequestedRange(req));
 }
 
 /**
@@ -379,7 +401,7 @@ async function loadBars(
   const interval = req.interval ?? "15min";
 
   // 1) Try cache
-  let rows = store.getBars(symbol, interval, req.startISO, req.endISO);
+  let rows = cachedBars(store, symbol, interval, req);
   if (rows.length >= 50) {
     return { bars: rows.map(barRowToBar), completenessPct: 100 };
   }
@@ -397,11 +419,11 @@ async function loadBars(
   }
 
   // 3) Re-read from cache
-  rows = store.getBars(symbol, interval, req.startISO, req.endISO);
+  rows = cachedBars(store, symbol, interval, req);
   const bars = rows.map(barRowToBar);
 
-  // 4) Data completeness check
-  const completenessPct = bars.length > 0 ? 100 : 0;
+  // A skipped symbol must not count as a usable data set.
+  const completenessPct = bars.length >= 50 ? 100 : 0;
   if (bars.length < 50) {
     warnings.push(`${symbol}: fetched but only ${bars.length} bars available (may be rate-limited or symbol not found)`);
   }
@@ -422,7 +444,7 @@ async function fetchDailyBars(
 ): Promise<void> {
   try {
     const allBars = await getDailyAdjusted(symbol, "full");
-    const filtered = allBars.filter((b) => b.t >= req.startISO && b.t <= req.endISO);
+    const filtered = allBars.filter(inRequestedRange(req));
     if (filtered.length > 0) {
       store.upsertBars(filtered.map((b) => ({
         symbol,
@@ -444,19 +466,19 @@ async function fetchIntradayBars(
   warnings: string[],
 ): Promise<void> {
   const avInterval = interval as Interval;
-  const startDate = new Date(req.startISO);
-  const endDate = new Date(req.endISO);
-  const current = new Date(startDate);
+  // Anchor at day one to avoid skipping short months after a 29th, 30th or 31st.
+  const current = new Date(req.startISO.slice(0, 7) + "-01");
+  const endDate = new Date(req.endISO.slice(0, 10));
 
   while (current <= endDate) {
-    const month = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}`;
+    const month = current.toISOString().slice(0, 7);
     try {
       const bars = await getIntraday(symbol, avInterval, {
         month,
         outputsize: "full",
         extendedHours: req.extendedHours ?? true,
       });
-      const filtered = bars.filter((b) => b.t >= req.startISO && b.t <= req.endISO);
+      const filtered = bars.filter(inRequestedRange(req));
       if (filtered.length > 0) {
         store.upsertBars(filtered.map((b) => ({
           symbol,
@@ -468,7 +490,7 @@ async function fetchIntradayBars(
       warnings.push(`${symbol} intraday ${month}: ${err instanceof Error ? err.message : String(err)}`);
     }
     // Advance to next month
-    current.setMonth(current.getMonth() + 1);
+    current.setUTCMonth(current.getUTCMonth() + 1);
   }
 }
 
@@ -489,7 +511,7 @@ async function fetchCryptoBars(
       interval: avInterval,
       outputsize: "full",
     });
-    const filtered = bars.filter((b) => b.t >= req.startISO && b.t <= req.endISO);
+    const filtered = bars.filter(inRequestedRange(req));
     if (filtered.length > 0) {
       store.upsertBars(filtered.map((b) => ({
         symbol,
@@ -528,8 +550,6 @@ function runSingleBacktest(
     pnlUsd: t.pnlUsd,
   }));
 
-  const report = sliceByTimeframe(btResult.equityCurve, mappedTrades);
-
   // Monte-Carlo robustness
   const monteCarlo = monteCarloShuffle(btResult.trades, btResult.startingEquity);
 
@@ -542,6 +562,7 @@ function runSingleBacktest(
     totalReturnPct: btResult.totalReturnPct,
   };
   const gateVerdict = evaluatePromotionGate(gateInput);
+  const report = sliceByTimeframe(btResult.equityCurve, mappedTrades, { fullRunGate: gateVerdict });
 
   return {
     symbol,

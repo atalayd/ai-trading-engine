@@ -35,7 +35,7 @@ const STRATEGIES: StrategyEntry[] = [
     assetClasses: ["equity"],
     factory: equityOrb,
     isEnsemble: false,
-    description: "Opening Range Breakout — intraday day-trade on the first N bars of the session.",
+    description: "Opening Range Breakout: intraday day-trade on the first N bars of the session.",
   },
   {
     id: "crypto_breakout",

@@ -103,7 +103,7 @@ export function buildVerticalSpread(chain: ChainContract[], c: SpreadCriteria): 
   // Long leg: further OTM (lower strike for puts, higher for calls).
   const otmDir = c.type === "put" ? -1 : 1;
   const candidates = legs
-    .filter((x) => Math.sign(x.strike - short.strike) === otmDir)
+    .filter((x) => x.expiration === short.expiration && Math.sign(x.strike - short.strike) === otmDir)
     .sort((a, b) => Math.abs(a.strike - short.strike) - Math.abs(b.strike - short.strike));
   if (candidates.length === 0) return null;
   const widthIdx = Math.min(Math.max(0, (c.widthStrikes ?? 1) - 1), candidates.length - 1);
@@ -158,7 +158,7 @@ export function manageCreditSpread(input: {
     return { action: "stop", reason: `Loss ≥ ${stopMult}× credit received` };
   }
   if (input.dte <= rollDte) {
-    return { action: "roll", reason: `≤${rollDte} DTE — close/roll to avoid expiry gamma risk` };
+    return { action: "roll", reason: `≤${rollDte} DTE, close or roll to avoid expiry gamma risk` };
   }
   return { action: "hold", reason: "Within profit/stop/time targets" };
 }

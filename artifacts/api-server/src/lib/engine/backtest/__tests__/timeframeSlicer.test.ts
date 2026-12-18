@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sliceByTimeframe, type Timeframe, type TimeframeGateConfig, DEFAULT_TF_GATE } from "../timeframeSlicer.js";
+import { sliceByTimeframe, type TimeframeGateConfig, DEFAULT_TF_GATE } from "../timeframeSlicer.js";
 
 // Helper: generate a rising equity curve over N days
 function risingCurve(days: number, start = 10000, dailyReturn = 0.001): { t: string; equity: number }[] {
@@ -8,7 +8,7 @@ function risingCurve(days: number, start = 10000, dailyReturn = 0.001): { t: str
   const base = new Date("2025-01-01T00:00:00Z");
   for (let i = 0; i < days; i++) {
     const d = new Date(base);
-    d.setDate(d.getDate() + i);
+    d.setUTCDate(d.getUTCDate() + i);
     eq = eq * (1 + dailyReturn);
     curve.push({ t: d.toISOString(), equity: Math.round(eq * 100) / 100 });
   }
@@ -84,8 +84,54 @@ describe("sliceByTimeframe", () => {
     // The ALL window should have enough trades and positive return
     const allW = report.windows.find((w) => w.timeframe === "ALL")!;
     expect(allW.returnPct).toBeGreaterThan(0);
-    // With strong returns across all windows, verdict should be strong or at least not weak
-    expect(["strong", "decaying", "stale"]).toContain(report.verdict);
+    expect(allW.expectancyUsd).toBeGreaterThan(0);
+    expect(allW.pass).toBe(true);
+    expect(report.overallPass).toBe(true);
+    expect(report.verdict).toBe("strong");
+  });
+
+  it("applies the configured expectancy threshold to each full window", () => {
+    const curve = risingCurve(200);
+    const trades = spreadTrades(curve, 60, 100);
+    const strict = { ...DEFAULT_TF_GATE, full: { ...DEFAULT_TF_GATE.full, minExpectancyUsd: 50 } };
+    const report = sliceByTimeframe(curve, trades, { gate: strict });
+    for (const window of report.windows.slice(3)) {
+      expect(window.expectancyUsd).toBe(46.67);
+      expect(window.pass).toBe(false);
+      expect(window.reasons).toEqual([expect.stringContaining("expectancy 46.67")]);
+    }
+  });
+
+  it("keeps a failed full-run gate binding even if the closing marks look healthy", () => {
+    const curve = risingCurve(200);
+    const trades = spreadTrades(curve, 60);
+    expect(sliceByTimeframe(curve, trades).verdict).toBe("strong");
+    const fullRunGate = { pass: false, reasons: ["realized return below threshold"] };
+    const report = sliceByTimeframe(curve, trades, { fullRunGate });
+    expect(report.windows.at(-1)).toMatchObject(fullRunGate);
+    expect(report.overallPass).toBe(false);
+    expect(report.verdict).not.toBe("strong");
+  });
+
+  it.each(["2025-03-04", "2025-03-04 09:30:00", "2025-03-04T09:30:00Z"])(
+    "includes the exact seven-day boundary for provider timestamp %s",
+    (start) => {
+      const end = start.replace("03-04", "03-11");
+      const curve = [
+        { t: start.replace("03-04", "03-03"), equity: 110 },
+        { t: start, equity: 100 },
+        { t: end, equity: 90 },
+      ];
+      const report = sliceByTimeframe(curve, [{ exitDate: start, pnlUsd: -10 }]);
+      expect(report.windows[0]).toMatchObject({ tradeCount: 1, returnPct: -10, pass: false });
+    },
+  );
+
+  it("does not treat missing recent data as a healthy flat period", () => {
+    const curve = risingCurve(200);
+    const report = sliceByTimeframe(curve, spreadTrades(curve, 60), { asOf: "2026-01-01" });
+    expect(report.recencyHealthy).toBe(false);
+    expect(report.windows[1]).toMatchObject({ pass: false, reasons: ["insufficient data"] });
   });
 
   it("verdict is weak when ALL window fails", () => {
@@ -113,10 +159,9 @@ describe("sliceByTimeframe", () => {
     const trades = spreadTrades(curve, 200, 100);
     const report = sliceByTimeframe(curve, trades);
     const m1 = report.windows.find((w) => w.timeframe === "1M")!;
-    // If 1M is negative and ALL passes, it should be decaying
-    if (m1.returnPct < 0 && report.overallPass) {
-      expect(report.verdict).toBe("decaying");
-    }
+    expect(m1.returnPct).toBeLessThan(0);
+    expect(report.overallPass).toBe(true);
+    expect(report.verdict).toBe("decaying");
   });
 
   it("tradeCount reflects only trades whose exitDate is in the window", () => {
@@ -135,8 +180,7 @@ describe("sliceByTimeframe", () => {
     const all = report.windows.find((w) => w.timeframe === "ALL")!;
     // ALL should have all 10 trades
     expect(all.tradeCount).toBe(10);
-    // 1W should have fewer (maybe 0 or 1 depending on dates)
-    expect(w1.tradeCount).toBeLessThanOrEqual(10);
+    expect(w1.tradeCount).toBe(0);
   });
 
   it("winRatePct is correct", () => {
@@ -176,13 +220,10 @@ describe("sliceByTimeframe", () => {
   });
 
   it("sharpe is null for very few data points", () => {
-    const curve = risingCurve(3);
+    const curve = risingCurve(2);
     const report = sliceByTimeframe(curve, []);
     const w = report.windows.find((w) => w.timeframe === "ALL")!;
-    // With only 3 points and 2 returns, sharpe should be null or a number
-    // (null if < 2 returns, but we have 2 returns here)
-    // It depends on whether there are at least 2 returns
-    expect(typeof w.sharpe === "number" || w.sharpe === null).toBe(true);
+    expect(w.sharpe).toBeNull();
   });
 
   it("respects custom asOf date", () => {
@@ -209,10 +250,9 @@ describe("sliceByTimeframe", () => {
     const report = sliceByTimeframe(curve, trades);
     const m1 = report.windows.find((w) => w.timeframe === "1M")!;
     const m3 = report.windows.find((w) => w.timeframe === "3M")!;
-    // Both positive return and passing -> recencyHealthy should be true
-    if (m1.returnPct >= 0 && m1.pass && m3.returnPct >= 0 && m3.pass) {
-      expect(report.recencyHealthy).toBe(true);
-    }
+    expect(m1.pass).toBe(true);
+    expect(m3.pass).toBe(true);
+    expect(report.recencyHealthy).toBe(true);
   });
 
   it("works with trades using exitDate or entryDate fallback", () => {

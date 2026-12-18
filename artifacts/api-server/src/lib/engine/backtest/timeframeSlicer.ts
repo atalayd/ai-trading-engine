@@ -2,7 +2,7 @@
 // Given a finished backtest's equityCurve and trades, produce per-window stats
 // anchored at the END of the run (trailing from the last date). Pure, no I/O.
 
-import { evaluatePromotionGate, DEFAULT_GATE, type GateThresholds, type GateInput } from "./promotionGate.js";
+import { evaluatePromotionGate, DEFAULT_GATE, type GateThresholds, type GateInput, type GateResult } from "./promotionGate.js";
 
 export type Timeframe = "1W" | "1M" | "3M" | "1Y" | "2Y" | "3Y" | "ALL";
 
@@ -57,13 +57,11 @@ const WINDOW_DAYS: Record<Timeframe, number> = {
 const TIMEFRAMES: Timeframe[] = ["1W", "1M", "3M", "1Y", "2Y", "3Y", "ALL"];
 
 function addDays(iso: string, days: number): string {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + days);
-  return d.toISOString();
-}
-
-function diffDays(a: string, b: string): number {
-  return (new Date(b).getTime() - new Date(a).getTime()) / (1000 * 60 * 60 * 24);
+  // Preserve the provider's timestamp format (daily, intraday or ISO) so
+  // inclusive string comparisons still match the first bar across DST.
+  const d = new Date(iso.slice(0, 10));
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10) + iso.slice(10);
 }
 
 /** Filter equity points within [fromDate, toDate]. */
@@ -143,7 +141,7 @@ function winRate(trades: { pnlUsd: number }[]): number {
 /** Timeframe-aware gate evaluation for a single window. */
 function evaluateWindowGate(
   tf: Timeframe,
-  stats: { tradeCount: number; returnPct: number; maxDrawdownPct: number; profitFactor: number | null },
+  stats: Pick<WindowStats, "tradeCount" | "returnPct" | "maxDrawdownPct" | "profitFactor" | "expectancyUsd">,
   gate: TimeframeGateConfig,
 ): { pass: boolean; reasons: string[] } {
   const reasons: string[] = [];
@@ -170,7 +168,7 @@ function evaluateWindowGate(
     const input: GateInput = {
       tradeCount: stats.tradeCount,
       profitFactor: stats.profitFactor,
-      expectancyUsd: null, // not computed per-window
+      expectancyUsd: stats.expectancyUsd,
       maxDrawdownPct: stats.maxDrawdownPct,
       totalReturnPct: stats.returnPct,
     };
@@ -184,7 +182,7 @@ function evaluateWindowGate(
 export function sliceByTimeframe(
   equityCurve: { t: string; equity: number }[],
   trades: { entryDate?: string; exitDate?: string; pnlUsd: number }[],
-  opts?: { gate?: TimeframeGateConfig; asOf?: string },
+  opts?: { gate?: TimeframeGateConfig; asOf?: string; fullRunGate?: GateResult },
 ): TimeframeReport {
   const gate = opts?.gate ?? DEFAULT_TF_GATE;
 
@@ -237,12 +235,22 @@ export function sliceByTimeframe(
     const exp = expectancy(tradeSlice);
     const wr = winRate(tradeSlice);
 
-    const gateResult = evaluateWindowGate(tf, {
-      tradeCount: tradeSlice.length,
-      returnPct,
-      maxDrawdownPct,
-      profitFactor: pf,
-    }, gate);
+    const gateResult = eqSlice.length < 2
+      ? { pass: false, reasons: ["insufficient data"] }
+      : evaluateWindowGate(tf, {
+          tradeCount: tradeSlice.length,
+          returnPct,
+          maxDrawdownPct,
+          profitFactor: pf,
+          expectancyUsd: exp,
+        }, gate);
+
+    // The full run also checks realized P&L, which may differ from the last
+    // marked position. A passing curve cannot override a failed full run.
+    if (tf === "ALL" && opts?.fullRunGate?.pass === false) {
+      gateResult.pass = false;
+      gateResult.reasons = [...new Set([...gateResult.reasons, ...opts.fullRunGate.reasons])];
+    }
 
     return {
       timeframe: tf,

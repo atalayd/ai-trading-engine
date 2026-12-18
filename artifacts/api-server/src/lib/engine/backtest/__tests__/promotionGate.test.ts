@@ -2,6 +2,20 @@ import { describe, it, expect } from "vitest";
 import { evaluatePromotionGate } from "../promotionGate";
 
 describe("evaluatePromotionGate", () => {
+  it.each([
+    { tradeCount: NaN },
+    { maxDrawdownPct: NaN },
+    { totalReturnPct: NaN },
+    { expectancyUsd: Infinity },
+  ])("rejects an invalid measurement %o", (invalid) => {
+    const gate = evaluatePromotionGate({
+      tradeCount: 60, profitFactor: 2, expectancyUsd: 20, maxDrawdownPct: 10, totalReturnPct: 12,
+      ...invalid,
+    });
+    expect(gate.pass).toBe(false);
+    expect(gate.reasons.length).toBeGreaterThan(0);
+  });
+
   it("FAILS the naive breakout (the real -99% BTC result)", () => {
     const g = evaluatePromotionGate({ tradeCount: 849, profitFactor: 0.19, expectancyUsd: -117.18, maxDrawdownPct: 99.5, totalReturnPct: -99.49 });
     expect(g.pass).toBe(false);
