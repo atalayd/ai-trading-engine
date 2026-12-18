@@ -1,0 +1,7625 @@
+{
+ "about": "Backtest results from the developer's own research runs. Metrics only: no prices, orders, positions or account data.",
+ "costs": "Fees and slippage are included in every run.",
+ "gate": {
+  "minTrades": 30,
+  "minProfitFactor": 1.3,
+  "minExpectancyUsd": 0,
+  "maxDrawdownPct": 30,
+  "minTotalReturnPct": 0
+ },
+ "runs": [
+  {
+   "id": "run-001",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "QQQ",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 81,
+    "returnPct": 94.54,
+    "maxDrawdownPct": 20.98,
+    "profitFactor": 2.83,
+    "winRatePct": 58.02,
+    "expectancyUsd": 116.6,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 81,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 2.83,
+     "pass": true
+    },
+    "expectancy": {
+     "value": 116.6,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 20.98,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 94.54,
+     "pass": true
+    }
+   },
+   "verdict": "pass"
+  },
+  {
+   "id": "run-002",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "QQQ",
+   "interval": "1day",
+   "riskProfile": "conservative",
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 83,
+    "returnPct": 111.02,
+    "maxDrawdownPct": 7.2,
+    "profitFactor": 3.71,
+    "winRatePct": 60.24,
+    "expectancyUsd": 1334.9,
+    "sharpe": 1.03
+   },
+   "checks": {
+    "trades": {
+     "value": 83,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 3.71,
+     "pass": true
+    },
+    "expectancy": {
+     "value": 1334.9,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 7.2,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 111.02,
+     "pass": true
+    }
+   },
+   "verdict": "pass"
+  },
+  {
+   "id": "run-003",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "QQQ",
+   "interval": "1day",
+   "riskProfile": "aggressive",
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 83,
+    "returnPct": 633.99,
+    "maxDrawdownPct": 20.02,
+    "profitFactor": 3.13,
+    "winRatePct": 60.24,
+    "expectancyUsd": 7610.13,
+    "sharpe": 1.06
+   },
+   "checks": {
+    "trades": {
+     "value": 83,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 3.13,
+     "pass": true
+    },
+    "expectancy": {
+     "value": 7610.13,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 20.02,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 633.99,
+     "pass": true
+    }
+   },
+   "verdict": "pass"
+  },
+  {
+   "id": "run-004",
+   "strategy": "crypto_breakout",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 0.93,
+    "maxDrawdownPct": 0.7,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 46.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 46.5,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.7,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.93,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-005",
+   "strategy": "donchian_breakout",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 3,
+    "returnPct": -0.53,
+    "maxDrawdownPct": 1.96,
+    "profitFactor": 0.6,
+    "winRatePct": 66.67,
+    "expectancyUsd": -17.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 3,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.6,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -17.67,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 1.96,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -0.53,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-006",
+   "strategy": "ema_pullback",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 8,
+    "returnPct": -3.16,
+    "maxDrawdownPct": 5,
+    "profitFactor": 0.29,
+    "winRatePct": 25,
+    "expectancyUsd": -39.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 8,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.29,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -39.5,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 5,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -3.16,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-007",
+   "strategy": "ensemble_crypto_breakout+crypto_mean_reversion+momentum+mean_reversion+ema_pullback+donchian_breakout_2of6",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 1.04,
+    "maxDrawdownPct": 0.7,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 52,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.7,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 1.04,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-008",
+   "strategy": "ensemble_crypto_breakout+donchian_breakout",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 0.11,
+    "maxDrawdownPct": 0.65,
+    "profitFactor": 1.17,
+    "winRatePct": 50,
+    "expectancyUsd": 5.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 1.17,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 5.5,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.65,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.11,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-009",
+   "strategy": "ensemble_crypto_breakout+ema_pullback",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 1.04,
+    "maxDrawdownPct": 0.7,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 52,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.7,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 1.04,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-010",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 0.8,
+    "maxDrawdownPct": 0.65,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 40,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 40,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.65,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.8,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-011",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 1,
+    "returnPct": 0.7,
+    "maxDrawdownPct": 0.57,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 70,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 70,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.57,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.7,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-012",
+   "strategy": "momentum",
+   "assetClass": "crypto",
+   "symbol": "BTC",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-06-03",
+    "to": "2026-06-07"
+   },
+   "metrics": {
+    "trades": 3,
+    "returnPct": -2.28,
+    "maxDrawdownPct": 3.27,
+    "profitFactor": 0.16,
+    "winRatePct": 33.33,
+    "expectancyUsd": -76,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 3,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.16,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -76,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 3.27,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -2.28,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-013",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 733,
+    "returnPct": -32.99,
+    "maxDrawdownPct": 35.16,
+    "profitFactor": 0.85,
+    "winRatePct": 35.2,
+    "expectancyUsd": -4.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 733,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.85,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.5,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.16,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.99,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-014",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1129,
+    "returnPct": -35.07,
+    "maxDrawdownPct": 35.27,
+    "profitFactor": 0.87,
+    "winRatePct": 32.77,
+    "expectancyUsd": -3.11,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1129,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.87,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.11,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.27,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.07,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-015",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 733,
+    "returnPct": -31.84,
+    "maxDrawdownPct": 35,
+    "profitFactor": 0.82,
+    "winRatePct": 29.88,
+    "expectancyUsd": -4.34,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 733,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.34,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.84,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-016",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 304,
+    "returnPct": -32.26,
+    "maxDrawdownPct": 35.17,
+    "profitFactor": 0.67,
+    "winRatePct": 24.34,
+    "expectancyUsd": -10.61,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 304,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.67,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.61,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.17,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.26,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-017",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 335,
+    "returnPct": -35.01,
+    "maxDrawdownPct": 35.03,
+    "profitFactor": 0.52,
+    "winRatePct": 18.51,
+    "expectancyUsd": -10.45,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 335,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.52,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.45,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.03,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.01,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-018",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 48,
+    "returnPct": -4.36,
+    "maxDrawdownPct": 8.86,
+    "profitFactor": 0.72,
+    "winRatePct": 25,
+    "expectancyUsd": -9.08,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 48,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.08,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 8.86,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -4.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-019",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 292,
+    "returnPct": -29.1,
+    "maxDrawdownPct": 35.08,
+    "profitFactor": 0.72,
+    "winRatePct": 29.45,
+    "expectancyUsd": -9.97,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 292,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.97,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.08,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.1,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-020",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 111,
+    "returnPct": -21.67,
+    "maxDrawdownPct": 21.7,
+    "profitFactor": 0.49,
+    "winRatePct": 19.82,
+    "expectancyUsd": -19.52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 111,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.49,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -19.52,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 21.7,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -21.67,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-021",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 928,
+    "returnPct": -27.35,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.88,
+    "winRatePct": 32.97,
+    "expectancyUsd": -2.95,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 928,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.88,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.95,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -27.35,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-022",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 7,
+    "returnPct": -1.72,
+    "maxDrawdownPct": 2.43,
+    "profitFactor": 0.36,
+    "winRatePct": 28.57,
+    "expectancyUsd": -24.57,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 7,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.36,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -24.57,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 2.43,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -1.72,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-023",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 293,
+    "returnPct": -35.02,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.53,
+    "winRatePct": 22.18,
+    "expectancyUsd": -11.95,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 293,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.53,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.95,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.02,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-024",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 517,
+    "returnPct": -27.24,
+    "maxDrawdownPct": 35.37,
+    "profitFactor": 0.84,
+    "winRatePct": 30.56,
+    "expectancyUsd": -5.27,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 517,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.84,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.27,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.37,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -27.24,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-025",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 543,
+    "returnPct": -35.15,
+    "maxDrawdownPct": 35.15,
+    "profitFactor": 0.73,
+    "winRatePct": 25.23,
+    "expectancyUsd": -6.47,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 543,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.73,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.47,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.15,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.15,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-026",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 373,
+    "returnPct": -32.91,
+    "maxDrawdownPct": 35.11,
+    "profitFactor": 0.73,
+    "winRatePct": 32.44,
+    "expectancyUsd": -8.82,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 373,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.73,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.82,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.11,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.91,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-027",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 381,
+    "returnPct": -32.67,
+    "maxDrawdownPct": 35,
+    "profitFactor": 0.66,
+    "winRatePct": 35.43,
+    "expectancyUsd": -8.57,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 381,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.66,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.57,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.67,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-028",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 890,
+    "returnPct": -23.73,
+    "maxDrawdownPct": 35.18,
+    "profitFactor": 0.9,
+    "winRatePct": 35.06,
+    "expectancyUsd": -2.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 890,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.9,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.67,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.18,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -23.73,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-029",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AAPL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 765,
+    "returnPct": -26.5,
+    "maxDrawdownPct": 35.24,
+    "profitFactor": 0.88,
+    "winRatePct": 38.3,
+    "expectancyUsd": -3.46,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 765,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.88,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.46,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.24,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -26.5,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-030",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 920,
+    "returnPct": -19.4,
+    "maxDrawdownPct": 35.21,
+    "profitFactor": 0.95,
+    "winRatePct": 35.65,
+    "expectancyUsd": -2.11,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 920,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.95,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.11,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.21,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -19.4,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-031",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1269,
+    "returnPct": -35.14,
+    "maxDrawdownPct": 35.14,
+    "profitFactor": 0.87,
+    "winRatePct": 33.02,
+    "expectancyUsd": -2.77,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1269,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.87,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.77,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.14,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.14,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-032",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 836,
+    "returnPct": -31.37,
+    "maxDrawdownPct": 35.35,
+    "profitFactor": 0.87,
+    "winRatePct": 32.18,
+    "expectancyUsd": -3.75,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 836,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.87,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.75,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.37,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-033",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 256,
+    "returnPct": -35.05,
+    "maxDrawdownPct": 35.14,
+    "profitFactor": 0.6,
+    "winRatePct": 21.88,
+    "expectancyUsd": -13.69,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 256,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.6,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.69,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.14,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.05,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-034",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 384,
+    "returnPct": -35.37,
+    "maxDrawdownPct": 35.37,
+    "profitFactor": 0.62,
+    "winRatePct": 20.05,
+    "expectancyUsd": -9.21,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 384,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.62,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.21,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.37,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.37,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-035",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 62,
+    "returnPct": -3.54,
+    "maxDrawdownPct": 9.05,
+    "profitFactor": 0.83,
+    "winRatePct": 27.42,
+    "expectancyUsd": -5.71,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 62,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.83,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.71,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 9.05,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -3.54,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-036",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 370,
+    "returnPct": -34.48,
+    "maxDrawdownPct": 35.01,
+    "profitFactor": 0.72,
+    "winRatePct": 26.76,
+    "expectancyUsd": -9.32,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 370,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.32,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.01,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.48,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-037",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 117,
+    "returnPct": -17.43,
+    "maxDrawdownPct": 20.97,
+    "profitFactor": 0.64,
+    "winRatePct": 24.79,
+    "expectancyUsd": -14.9,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 117,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -14.9,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 20.97,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -17.43,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-038",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 717,
+    "returnPct": -23.26,
+    "maxDrawdownPct": 35.25,
+    "profitFactor": 0.89,
+    "winRatePct": 35.01,
+    "expectancyUsd": -3.24,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 717,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.89,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.24,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.25,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -23.26,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-039",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 4,
+    "returnPct": -1.48,
+    "maxDrawdownPct": 1.83,
+    "profitFactor": 0.19,
+    "winRatePct": 25,
+    "expectancyUsd": -37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 4,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.19,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 1.83,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -1.48,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-040",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 372,
+    "returnPct": -33.28,
+    "maxDrawdownPct": 35.1,
+    "profitFactor": 0.71,
+    "winRatePct": 25,
+    "expectancyUsd": -8.95,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 372,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.71,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.95,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.1,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.28,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-041",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 566,
+    "returnPct": -33.6,
+    "maxDrawdownPct": 35.18,
+    "profitFactor": 0.82,
+    "winRatePct": 30.74,
+    "expectancyUsd": -5.94,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 566,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.94,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.18,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.6,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-042",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 639,
+    "returnPct": -33.22,
+    "maxDrawdownPct": 35.19,
+    "profitFactor": 0.76,
+    "winRatePct": 25.04,
+    "expectancyUsd": -5.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 639,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.76,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.19,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.22,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-043",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 473,
+    "returnPct": -34.94,
+    "maxDrawdownPct": 35.15,
+    "profitFactor": 0.67,
+    "winRatePct": 30.02,
+    "expectancyUsd": -7.39,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 473,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.67,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.39,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.15,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.94,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-044",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 364,
+    "returnPct": -31.17,
+    "maxDrawdownPct": 35.1,
+    "profitFactor": 0.7,
+    "winRatePct": 34.62,
+    "expectancyUsd": -8.56,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 364,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.7,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.56,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.1,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.17,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-045",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 782,
+    "returnPct": -34.26,
+    "maxDrawdownPct": 35.03,
+    "profitFactor": 0.83,
+    "winRatePct": 35.29,
+    "expectancyUsd": -4.38,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 782,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.83,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.38,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.03,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.26,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-046",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "AMZN",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1026,
+    "returnPct": -34.53,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.86,
+    "winRatePct": 36.94,
+    "expectancyUsd": -3.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1026,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.53,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-047",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 498,
+    "returnPct": -34.98,
+    "maxDrawdownPct": 35.13,
+    "profitFactor": 0.81,
+    "winRatePct": 34.14,
+    "expectancyUsd": -7.02,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 498,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.02,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.13,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.98,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-048",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 962,
+    "returnPct": -35.09,
+    "maxDrawdownPct": 35.35,
+    "profitFactor": 0.86,
+    "winRatePct": 33.06,
+    "expectancyUsd": -3.65,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 962,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.65,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.09,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-049",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 622,
+    "returnPct": -31.75,
+    "maxDrawdownPct": 35.05,
+    "profitFactor": 0.83,
+    "winRatePct": 31.03,
+    "expectancyUsd": -5.1,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 622,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.83,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.1,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.05,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.75,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-050",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 290,
+    "returnPct": -33.27,
+    "maxDrawdownPct": 35.01,
+    "profitFactor": 0.67,
+    "winRatePct": 28.62,
+    "expectancyUsd": -11.47,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 290,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.67,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.47,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.01,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.27,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-051",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 399,
+    "returnPct": -35.24,
+    "maxDrawdownPct": 35.33,
+    "profitFactor": 0.64,
+    "winRatePct": 25.31,
+    "expectancyUsd": -8.83,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 399,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.83,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.33,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.24,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-052",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 49,
+    "returnPct": -6.34,
+    "maxDrawdownPct": 10.78,
+    "profitFactor": 0.61,
+    "winRatePct": 22.45,
+    "expectancyUsd": -12.94,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 49,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.61,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.94,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 10.78,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -6.34,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-053",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 307,
+    "returnPct": -34.9,
+    "maxDrawdownPct": 35.28,
+    "profitFactor": 0.64,
+    "winRatePct": 28.99,
+    "expectancyUsd": -11.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 307,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.28,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.9,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-054",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 102,
+    "returnPct": -33.85,
+    "maxDrawdownPct": 35.49,
+    "profitFactor": 0.29,
+    "winRatePct": 12.75,
+    "expectancyUsd": -33.19,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 102,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.29,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -33.19,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.49,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.85,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-055",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 611,
+    "returnPct": -25.47,
+    "maxDrawdownPct": 35.31,
+    "profitFactor": 0.86,
+    "winRatePct": 32.24,
+    "expectancyUsd": -4.17,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 611,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.17,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.31,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -25.47,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-056",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 5,
+    "returnPct": 1.04,
+    "maxDrawdownPct": 1.65,
+    "profitFactor": 1.64,
+    "winRatePct": 40,
+    "expectancyUsd": 20.8,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 5,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 1.64,
+     "pass": true
+    },
+    "expectancy": {
+     "value": 20.8,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 1.65,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 1.04,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-057",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 318,
+    "returnPct": -32.84,
+    "maxDrawdownPct": 35.55,
+    "profitFactor": 0.66,
+    "winRatePct": 28.3,
+    "expectancyUsd": -10.33,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 318,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.66,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.33,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.55,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.84,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-058",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 384,
+    "returnPct": -34.97,
+    "maxDrawdownPct": 35.33,
+    "profitFactor": 0.74,
+    "winRatePct": 32.03,
+    "expectancyUsd": -9.11,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 384,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.74,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.11,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.33,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.97,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-059",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 794,
+    "returnPct": -35.04,
+    "maxDrawdownPct": 35.04,
+    "profitFactor": 0.83,
+    "winRatePct": 27.96,
+    "expectancyUsd": -4.41,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 794,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.83,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.41,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.04,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.04,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-060",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 462,
+    "returnPct": -34.53,
+    "maxDrawdownPct": 35.27,
+    "profitFactor": 0.69,
+    "winRatePct": 33.33,
+    "expectancyUsd": -7.47,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 462,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.69,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.47,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.27,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.53,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-061",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 365,
+    "returnPct": -23.27,
+    "maxDrawdownPct": 33.32,
+    "profitFactor": 0.8,
+    "winRatePct": 37.26,
+    "expectancyUsd": -6.38,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 365,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.8,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.38,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 33.32,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -23.27,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-062",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 599,
+    "returnPct": -32.07,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.82,
+    "winRatePct": 32.72,
+    "expectancyUsd": -5.35,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 599,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.35,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.07,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-063",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "GOOGL",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 829,
+    "returnPct": -34.8,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.84,
+    "winRatePct": 35.71,
+    "expectancyUsd": -4.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 829,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.84,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.8,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-064",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 612,
+    "returnPct": -27.88,
+    "maxDrawdownPct": 35.35,
+    "profitFactor": 0.86,
+    "winRatePct": 34.48,
+    "expectancyUsd": -4.56,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 612,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.56,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -27.88,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-065",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 639,
+    "returnPct": -29.6,
+    "maxDrawdownPct": 35.25,
+    "profitFactor": 0.82,
+    "winRatePct": 30.2,
+    "expectancyUsd": -4.63,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 639,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.63,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.25,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.6,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-066",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 684,
+    "returnPct": -29.89,
+    "maxDrawdownPct": 35.34,
+    "profitFactor": 0.85,
+    "winRatePct": 29.97,
+    "expectancyUsd": -4.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 684,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.85,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.34,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.89,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-067",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 283,
+    "returnPct": -34.35,
+    "maxDrawdownPct": 35.03,
+    "profitFactor": 0.64,
+    "winRatePct": 25.8,
+    "expectancyUsd": -12.14,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 283,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.14,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.03,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.35,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-068",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 320,
+    "returnPct": -34.51,
+    "maxDrawdownPct": 35.03,
+    "profitFactor": 0.57,
+    "winRatePct": 19.06,
+    "expectancyUsd": -10.78,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 320,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.57,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.78,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.03,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.51,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-069",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 36,
+    "returnPct": -9.37,
+    "maxDrawdownPct": 9.64,
+    "profitFactor": 0.33,
+    "winRatePct": 16.67,
+    "expectancyUsd": -26.03,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 36,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.33,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -26.03,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 9.64,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -9.37,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-070",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 260,
+    "returnPct": -29.06,
+    "maxDrawdownPct": 35.13,
+    "profitFactor": 0.72,
+    "winRatePct": 30.77,
+    "expectancyUsd": -11.18,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 260,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.18,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.13,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.06,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-071",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 116,
+    "returnPct": -22.61,
+    "maxDrawdownPct": 22.78,
+    "profitFactor": 0.54,
+    "winRatePct": 24.14,
+    "expectancyUsd": -19.49,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 116,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.54,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -19.49,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 22.78,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -22.61,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-072",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 317,
+    "returnPct": -30.4,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.65,
+    "winRatePct": 27.44,
+    "expectancyUsd": -9.59,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 317,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.65,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.59,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -30.4,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-073",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 4,
+    "returnPct": -1.73,
+    "maxDrawdownPct": 2,
+    "profitFactor": 0.16,
+    "winRatePct": 50,
+    "expectancyUsd": -43.25,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 4,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.16,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -43.25,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 2,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -1.73,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-074",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 333,
+    "returnPct": -35.13,
+    "maxDrawdownPct": 35.14,
+    "profitFactor": 0.64,
+    "winRatePct": 24.32,
+    "expectancyUsd": -10.55,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 333,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.55,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.14,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.13,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-075",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 521,
+    "returnPct": -26.23,
+    "maxDrawdownPct": 35.1,
+    "profitFactor": 0.88,
+    "winRatePct": 28.98,
+    "expectancyUsd": -5.03,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 521,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.88,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.03,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.1,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -26.23,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-076",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 684,
+    "returnPct": -33.2,
+    "maxDrawdownPct": 35.36,
+    "profitFactor": 0.8,
+    "winRatePct": 23.54,
+    "expectancyUsd": -4.85,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 684,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.8,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.85,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.36,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.2,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-077",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 400,
+    "returnPct": -34.68,
+    "maxDrawdownPct": 35.12,
+    "profitFactor": 0.7,
+    "winRatePct": 29,
+    "expectancyUsd": -8.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 400,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.7,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.67,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.12,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.68,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-078",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 367,
+    "returnPct": -32.8,
+    "maxDrawdownPct": 35.28,
+    "profitFactor": 0.72,
+    "winRatePct": 34.88,
+    "expectancyUsd": -8.94,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 367,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.94,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.28,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.8,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-079",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 344,
+    "returnPct": -31.36,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.68,
+    "winRatePct": 32.27,
+    "expectancyUsd": -9.12,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 344,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.68,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.12,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-080",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "META",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 614,
+    "returnPct": -33.67,
+    "maxDrawdownPct": 35.17,
+    "profitFactor": 0.81,
+    "winRatePct": 34.53,
+    "expectancyUsd": -5.48,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 614,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.48,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.17,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.67,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-081",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 657,
+    "returnPct": -34.16,
+    "maxDrawdownPct": 35.21,
+    "profitFactor": 0.81,
+    "winRatePct": 33.33,
+    "expectancyUsd": -5.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 657,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.21,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.16,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-082",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 861,
+    "returnPct": -34.77,
+    "maxDrawdownPct": 35.09,
+    "profitFactor": 0.81,
+    "winRatePct": 31.48,
+    "expectancyUsd": -4.04,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 861,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.04,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.09,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.77,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-083",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 817,
+    "returnPct": -34.96,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.81,
+    "winRatePct": 31.95,
+    "expectancyUsd": -4.28,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 817,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.28,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.96,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-084",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 271,
+    "returnPct": -34.47,
+    "maxDrawdownPct": 35.15,
+    "profitFactor": 0.57,
+    "winRatePct": 25.09,
+    "expectancyUsd": -12.72,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 271,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.57,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.72,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.15,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.47,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-085",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 363,
+    "returnPct": -35.16,
+    "maxDrawdownPct": 35.17,
+    "profitFactor": 0.51,
+    "winRatePct": 18.46,
+    "expectancyUsd": -9.69,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 363,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.51,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.69,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.17,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.16,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-086",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 59,
+    "returnPct": -11.02,
+    "maxDrawdownPct": 11.28,
+    "profitFactor": 0.36,
+    "winRatePct": 18.64,
+    "expectancyUsd": -18.68,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 59,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.36,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -18.68,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 11.28,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -11.02,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-087",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 286,
+    "returnPct": -34.57,
+    "maxDrawdownPct": 35.12,
+    "profitFactor": 0.59,
+    "winRatePct": 24.13,
+    "expectancyUsd": -12.09,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 286,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.59,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.09,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.12,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.57,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-088",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 103,
+    "returnPct": -12.88,
+    "maxDrawdownPct": 13.77,
+    "profitFactor": 0.64,
+    "winRatePct": 24.27,
+    "expectancyUsd": -12.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 103,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.64,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.5,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 13.77,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -12.88,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-089",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 691,
+    "returnPct": -35.13,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.75,
+    "winRatePct": 30.82,
+    "expectancyUsd": -5.08,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 691,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.75,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.08,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.13,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-090",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 9,
+    "returnPct": -0.74,
+    "maxDrawdownPct": 2.87,
+    "profitFactor": 0.78,
+    "winRatePct": 33.33,
+    "expectancyUsd": -8.22,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 9,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.78,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.22,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 2.87,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -0.74,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-091",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 606,
+    "returnPct": -26.21,
+    "maxDrawdownPct": 35.3,
+    "profitFactor": 0.84,
+    "winRatePct": 29.04,
+    "expectancyUsd": -4.33,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 606,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.84,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.33,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.3,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -26.21,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-092",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 529,
+    "returnPct": -33.35,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.79,
+    "winRatePct": 31.57,
+    "expectancyUsd": -6.3,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 529,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.79,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.3,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.35,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-093",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 755,
+    "returnPct": -35.23,
+    "maxDrawdownPct": 35.33,
+    "profitFactor": 0.75,
+    "winRatePct": 24.24,
+    "expectancyUsd": -4.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 755,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.75,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.67,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.33,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.23,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-094",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 192,
+    "returnPct": -35.27,
+    "maxDrawdownPct": 35.34,
+    "profitFactor": 0.37,
+    "winRatePct": 20.83,
+    "expectancyUsd": -18.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 192,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.37,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -18.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.34,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.27,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-095",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 375,
+    "returnPct": -34.3,
+    "maxDrawdownPct": 35.04,
+    "profitFactor": 0.65,
+    "winRatePct": 34.93,
+    "expectancyUsd": -9.15,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 375,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.65,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.15,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.04,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.3,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-096",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 777,
+    "returnPct": -33.36,
+    "maxDrawdownPct": 35.26,
+    "profitFactor": 0.8,
+    "winRatePct": 34.62,
+    "expectancyUsd": -4.29,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 777,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.8,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.29,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.26,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-097",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "MSFT",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 771,
+    "returnPct": -34.05,
+    "maxDrawdownPct": 35.17,
+    "profitFactor": 0.82,
+    "winRatePct": 34.37,
+    "expectancyUsd": -4.42,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 771,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.42,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.17,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.05,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-098",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 814,
+    "returnPct": -31.27,
+    "maxDrawdownPct": 35.13,
+    "profitFactor": 0.91,
+    "winRatePct": 35.38,
+    "expectancyUsd": -3.84,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 814,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.84,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.13,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.27,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-099",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1579,
+    "returnPct": -32.7,
+    "maxDrawdownPct": 35.41,
+    "profitFactor": 0.93,
+    "winRatePct": 34.07,
+    "expectancyUsd": -2.07,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1579,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.93,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.07,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.41,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.7,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-100",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 881,
+    "returnPct": -28.12,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.91,
+    "winRatePct": 30.87,
+    "expectancyUsd": -3.19,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 881,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.19,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -28.12,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-101",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 296,
+    "returnPct": -34.48,
+    "maxDrawdownPct": 35.09,
+    "profitFactor": 0.72,
+    "winRatePct": 23.65,
+    "expectancyUsd": -11.65,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 296,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.65,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.09,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.48,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-102",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 250,
+    "returnPct": -33.15,
+    "maxDrawdownPct": 35.01,
+    "profitFactor": 0.57,
+    "winRatePct": 16.4,
+    "expectancyUsd": -13.26,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 250,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.57,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.26,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.01,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.15,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-103",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 49,
+    "returnPct": -4.45,
+    "maxDrawdownPct": 7.89,
+    "profitFactor": 0.77,
+    "winRatePct": 28.57,
+    "expectancyUsd": -9.08,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 49,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.77,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.08,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 7.89,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -4.45,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-104",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 326,
+    "returnPct": -31.89,
+    "maxDrawdownPct": 35.09,
+    "profitFactor": 0.77,
+    "winRatePct": 31.29,
+    "expectancyUsd": -9.78,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 326,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.77,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.78,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.09,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.89,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-105",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 111,
+    "returnPct": -9.24,
+    "maxDrawdownPct": 13.25,
+    "profitFactor": 0.82,
+    "winRatePct": 28.83,
+    "expectancyUsd": -8.32,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 111,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.32,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 13.25,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -9.24,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-106",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 842,
+    "returnPct": -29.04,
+    "maxDrawdownPct": 35.48,
+    "profitFactor": 0.91,
+    "winRatePct": 32.54,
+    "expectancyUsd": -3.45,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 842,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.45,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.48,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.04,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-107",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1,
+    "returnPct": 0.05,
+    "maxDrawdownPct": 0.12,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 5,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.12,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.05,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-108",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 534,
+    "returnPct": -22.88,
+    "maxDrawdownPct": 35.05,
+    "profitFactor": 0.9,
+    "winRatePct": 29.96,
+    "expectancyUsd": -4.28,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 534,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.9,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.28,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.05,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -22.88,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-109",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 587,
+    "returnPct": -13.9,
+    "maxDrawdownPct": 35.08,
+    "profitFactor": 0.96,
+    "winRatePct": 31.86,
+    "expectancyUsd": -2.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 587,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.96,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.08,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -13.9,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-110",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 706,
+    "returnPct": -35.38,
+    "maxDrawdownPct": 35.39,
+    "profitFactor": 0.83,
+    "winRatePct": 24.93,
+    "expectancyUsd": -5.01,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 706,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.83,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.01,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.39,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.38,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-111",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 575,
+    "returnPct": -31.36,
+    "maxDrawdownPct": 35.33,
+    "profitFactor": 0.86,
+    "winRatePct": 33.57,
+    "expectancyUsd": -5.45,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 575,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.45,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.33,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-112",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 330,
+    "returnPct": -27.66,
+    "maxDrawdownPct": 35.5,
+    "profitFactor": 0.79,
+    "winRatePct": 36.97,
+    "expectancyUsd": -8.38,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 330,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.79,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.38,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.5,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -27.66,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-113",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 910,
+    "returnPct": -27.73,
+    "maxDrawdownPct": 35.21,
+    "profitFactor": 0.91,
+    "winRatePct": 35.27,
+    "expectancyUsd": -3.05,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 910,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.05,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.21,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -27.73,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-114",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "NVDA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1197,
+    "returnPct": -32.93,
+    "maxDrawdownPct": 35.01,
+    "profitFactor": 0.91,
+    "winRatePct": 38.68,
+    "expectancyUsd": -2.75,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1197,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.75,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.01,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.93,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-115",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 444,
+    "returnPct": -35,
+    "maxDrawdownPct": 35.42,
+    "profitFactor": 0.66,
+    "winRatePct": 30.86,
+    "expectancyUsd": -7.88,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 444,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.66,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.88,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.42,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-116",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 649,
+    "returnPct": -34.93,
+    "maxDrawdownPct": 35.12,
+    "profitFactor": 0.68,
+    "winRatePct": 31.12,
+    "expectancyUsd": -5.38,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 649,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.68,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.38,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.12,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.93,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-117",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 818,
+    "returnPct": -35.24,
+    "maxDrawdownPct": 35.24,
+    "profitFactor": 0.77,
+    "winRatePct": 31.05,
+    "expectancyUsd": -4.31,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 818,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.77,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.31,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.24,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.24,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-118",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 293,
+    "returnPct": -35.19,
+    "maxDrawdownPct": 35.32,
+    "profitFactor": 0.51,
+    "winRatePct": 21.16,
+    "expectancyUsd": -12.01,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 293,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.51,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.01,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.32,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.19,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-119",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 329,
+    "returnPct": -35.04,
+    "maxDrawdownPct": 35.04,
+    "profitFactor": 0.36,
+    "winRatePct": 14.59,
+    "expectancyUsd": -10.65,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 329,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.36,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.65,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.04,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.04,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-120",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 24,
+    "returnPct": -3.16,
+    "maxDrawdownPct": 4.52,
+    "profitFactor": 0.45,
+    "winRatePct": 8.33,
+    "expectancyUsd": -13.17,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 24,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.45,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.17,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 4.52,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -3.16,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-121",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 269,
+    "returnPct": -29.11,
+    "maxDrawdownPct": 29.84,
+    "profitFactor": 0.6,
+    "winRatePct": 24.91,
+    "expectancyUsd": -10.82,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 269,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.6,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.82,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 29.84,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -29.11,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-122",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 90,
+    "returnPct": -18.1,
+    "maxDrawdownPct": 18.1,
+    "profitFactor": 0.29,
+    "winRatePct": 14.44,
+    "expectancyUsd": -20.11,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 90,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.29,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -20.11,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 18.1,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -18.1,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-123",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 889,
+    "returnPct": -34.92,
+    "maxDrawdownPct": 35.18,
+    "profitFactor": 0.77,
+    "winRatePct": 31.38,
+    "expectancyUsd": -3.93,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 889,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.77,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.93,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.18,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.92,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-124",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 6,
+    "returnPct": -1.54,
+    "maxDrawdownPct": 1.6,
+    "profitFactor": 0.29,
+    "winRatePct": 33.33,
+    "expectancyUsd": -25.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 6,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.29,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -25.67,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 1.6,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -1.54,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-125",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 538,
+    "returnPct": -32.4,
+    "maxDrawdownPct": 35.19,
+    "profitFactor": 0.7,
+    "winRatePct": 25.09,
+    "expectancyUsd": -6.02,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 538,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.7,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.02,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.19,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.4,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-126",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 456,
+    "returnPct": -34.31,
+    "maxDrawdownPct": 35.07,
+    "profitFactor": 0.7,
+    "winRatePct": 29.39,
+    "expectancyUsd": -7.52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 456,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.7,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.52,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.07,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.31,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-127",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 487,
+    "returnPct": -35.12,
+    "maxDrawdownPct": 35.15,
+    "profitFactor": 0.58,
+    "winRatePct": 23.82,
+    "expectancyUsd": -7.21,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 487,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.58,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.21,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.15,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -35.12,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-128",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 268,
+    "returnPct": -34.83,
+    "maxDrawdownPct": 35.12,
+    "profitFactor": 0.44,
+    "winRatePct": 22.76,
+    "expectancyUsd": -13,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 268,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.44,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.12,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.83,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-129",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 447,
+    "returnPct": -34.57,
+    "maxDrawdownPct": 35.01,
+    "profitFactor": 0.6,
+    "winRatePct": 33.56,
+    "expectancyUsd": -7.73,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 447,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.6,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.73,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.01,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.57,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-130",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 820,
+    "returnPct": -34.94,
+    "maxDrawdownPct": 35.04,
+    "profitFactor": 0.74,
+    "winRatePct": 33.05,
+    "expectancyUsd": -4.26,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 820,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.74,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -4.26,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.04,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.94,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-131",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "QQQ",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 981,
+    "returnPct": -34.22,
+    "maxDrawdownPct": 35.06,
+    "profitFactor": 0.82,
+    "winRatePct": 36.8,
+    "expectancyUsd": -3.49,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 981,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.49,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.06,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.22,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-132",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 240,
+    "returnPct": -32.66,
+    "maxDrawdownPct": 35.06,
+    "profitFactor": 0.43,
+    "winRatePct": 21.25,
+    "expectancyUsd": -13.61,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 240,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.43,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.61,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.06,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.66,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-133",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 439,
+    "returnPct": -32.93,
+    "maxDrawdownPct": 35.11,
+    "profitFactor": 0.56,
+    "winRatePct": 27.11,
+    "expectancyUsd": -7.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 439,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.56,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.5,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.11,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.93,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-134",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 270,
+    "returnPct": -33.36,
+    "maxDrawdownPct": 35.11,
+    "profitFactor": 0.36,
+    "winRatePct": 16.3,
+    "expectancyUsd": -12.36,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 270,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.36,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.36,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.11,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-135",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 120,
+    "returnPct": -24.1,
+    "maxDrawdownPct": 24.94,
+    "profitFactor": 0.17,
+    "winRatePct": 12.5,
+    "expectancyUsd": -20.08,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 120,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.17,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -20.08,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 24.94,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -24.1,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-136",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 247,
+    "returnPct": -34.44,
+    "maxDrawdownPct": 35.08,
+    "profitFactor": 0.17,
+    "winRatePct": 8.1,
+    "expectancyUsd": -13.94,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 247,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.17,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.94,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.08,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.44,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-137",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 14,
+    "returnPct": -2.72,
+    "maxDrawdownPct": 3.48,
+    "profitFactor": 0.1,
+    "winRatePct": 7.14,
+    "expectancyUsd": -19.43,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 14,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.1,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -19.43,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 3.48,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -2.72,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-138",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 123,
+    "returnPct": -17.32,
+    "maxDrawdownPct": 19.86,
+    "profitFactor": 0.4,
+    "winRatePct": 19.51,
+    "expectancyUsd": -14.08,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 123,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.4,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -14.08,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 19.86,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -17.32,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-139",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 25,
+    "returnPct": -4.33,
+    "maxDrawdownPct": 4.72,
+    "profitFactor": 0.36,
+    "winRatePct": 20,
+    "expectancyUsd": -17.32,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 25,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.36,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -17.32,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 4.72,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -4.33,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-140",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 351,
+    "returnPct": -33.63,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.42,
+    "winRatePct": 24.22,
+    "expectancyUsd": -9.58,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 351,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.42,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.58,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.63,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-141",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 4,
+    "returnPct": -0.99,
+    "maxDrawdownPct": 1.21,
+    "profitFactor": 0.14,
+    "winRatePct": 25,
+    "expectancyUsd": -24.75,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 4,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.14,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -24.75,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 1.21,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -0.99,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-142",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 271,
+    "returnPct": -34.73,
+    "maxDrawdownPct": 35.41,
+    "profitFactor": 0.25,
+    "winRatePct": 17.34,
+    "expectancyUsd": -12.82,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 271,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.25,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -12.82,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.41,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.73,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-143",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 220,
+    "returnPct": -25.02,
+    "maxDrawdownPct": 26.57,
+    "profitFactor": 0.46,
+    "winRatePct": 26.82,
+    "expectancyUsd": -11.37,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 220,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.46,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.37,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 26.57,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -25.02,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-144",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 462,
+    "returnPct": -33.28,
+    "maxDrawdownPct": 35,
+    "profitFactor": 0.5,
+    "winRatePct": 21.86,
+    "expectancyUsd": -7.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 462,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.5,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -7.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.28,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-145",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 251,
+    "returnPct": -33.93,
+    "maxDrawdownPct": 35.07,
+    "profitFactor": 0.29,
+    "winRatePct": 14.34,
+    "expectancyUsd": -13.52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 251,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.29,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -13.52,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.07,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.93,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-146",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 288,
+    "returnPct": -32.25,
+    "maxDrawdownPct": 33.02,
+    "profitFactor": 0.41,
+    "winRatePct": 28.47,
+    "expectancyUsd": -11.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 288,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.41,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 33.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.25,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-147",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 387,
+    "returnPct": -33.29,
+    "maxDrawdownPct": 35.11,
+    "profitFactor": 0.49,
+    "winRatePct": 27.13,
+    "expectancyUsd": -8.6,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 387,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.49,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.6,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.11,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -33.29,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-148",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "SPY",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 586,
+    "returnPct": -32.19,
+    "maxDrawdownPct": 35.11,
+    "profitFactor": 0.65,
+    "winRatePct": 33.96,
+    "expectancyUsd": -5.49,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 586,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.65,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.49,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.11,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -32.19,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-149",
+   "strategy": "donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 689,
+    "returnPct": -10.86,
+    "maxDrawdownPct": 35.55,
+    "profitFactor": 0.97,
+    "winRatePct": 35.41,
+    "expectancyUsd": -1.58,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 689,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.97,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -1.58,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.55,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -10.86,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-150",
+   "strategy": "ema_pullback",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1092,
+    "returnPct": -8.64,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.98,
+    "winRatePct": 34.71,
+    "expectancyUsd": -0.79,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1092,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.98,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -0.79,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -8.64,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-151",
+   "strategy": "ensemble_ema_pullback+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 451,
+    "returnPct": -31.53,
+    "maxDrawdownPct": 35.02,
+    "profitFactor": 0.82,
+    "winRatePct": 27.05,
+    "expectancyUsd": -6.99,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 451,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.82,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.99,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -31.53,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-152",
+   "strategy": "ensemble_equity_orb+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 302,
+    "returnPct": -34.25,
+    "maxDrawdownPct": 35.36,
+    "profitFactor": 0.77,
+    "winRatePct": 26.49,
+    "expectancyUsd": -11.34,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 302,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.77,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -11.34,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.36,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.25,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-153",
+   "strategy": "ensemble_equity_orb+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 331,
+    "returnPct": -34.6,
+    "maxDrawdownPct": 35.07,
+    "profitFactor": 0.72,
+    "winRatePct": 20.24,
+    "expectancyUsd": -10.45,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 331,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.72,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.45,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.07,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.6,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-154",
+   "strategy": "ensemble_equity_orb+momentum",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 51,
+    "returnPct": -12.88,
+    "maxDrawdownPct": 15.83,
+    "profitFactor": 0.54,
+    "winRatePct": 21.57,
+    "expectancyUsd": -25.25,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 51,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.54,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -25.25,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 15.83,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -12.88,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-155",
+   "strategy": "ensemble_equity_orb+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 278,
+    "returnPct": -25.73,
+    "maxDrawdownPct": 35.32,
+    "profitFactor": 0.81,
+    "winRatePct": 32.37,
+    "expectancyUsd": -9.26,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 278,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -9.26,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.32,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -25.73,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-156",
+   "strategy": "ensemble_momentum+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 107,
+    "returnPct": -22.33,
+    "maxDrawdownPct": 22.84,
+    "profitFactor": 0.62,
+    "winRatePct": 21.5,
+    "expectancyUsd": -20.87,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 107,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.62,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -20.87,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 22.84,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -22.33,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-157",
+   "strategy": "ensemble_momentum+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 659,
+    "returnPct": -24.83,
+    "maxDrawdownPct": 35.22,
+    "profitFactor": 0.91,
+    "winRatePct": 31.11,
+    "expectancyUsd": -3.77,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 659,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.91,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.77,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.22,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -24.83,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-158",
+   "strategy": "ensemble_momentum+mean_reversion",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 5,
+    "returnPct": -2.91,
+    "maxDrawdownPct": 3.28,
+    "profitFactor": 0.21,
+    "winRatePct": 20,
+    "expectancyUsd": -58.2,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 5,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.21,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -58.2,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 3.28,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": -2.91,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-159",
+   "strategy": "ensemble_momentum+vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 212,
+    "returnPct": -34.66,
+    "maxDrawdownPct": 35.04,
+    "profitFactor": 0.58,
+    "winRatePct": 19.81,
+    "expectancyUsd": -16.35,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 212,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.58,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -16.35,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.04,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.66,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-160",
+   "strategy": "ensemble_vwap_reclaim+donchian_breakout",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 520,
+    "returnPct": -20.08,
+    "maxDrawdownPct": 35.2,
+    "profitFactor": 0.93,
+    "winRatePct": 27.88,
+    "expectancyUsd": -3.86,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 520,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.93,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.86,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.2,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -20.08,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-161",
+   "strategy": "ensemble_vwap_reclaim+ema_pullback",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 444,
+    "returnPct": -25.13,
+    "maxDrawdownPct": 35.03,
+    "profitFactor": 0.86,
+    "winRatePct": 23.87,
+    "expectancyUsd": -5.66,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 444,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.86,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -5.66,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.03,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -25.13,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-162",
+   "strategy": "equity_orb",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 314,
+    "returnPct": -34.17,
+    "maxDrawdownPct": 35.29,
+    "profitFactor": 0.74,
+    "winRatePct": 32.48,
+    "expectancyUsd": -10.88,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 314,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.74,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -10.88,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.29,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -34.17,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-163",
+   "strategy": "mean_reversion",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 347,
+    "returnPct": -29.18,
+    "maxDrawdownPct": 35.43,
+    "profitFactor": 0.81,
+    "winRatePct": 38.04,
+    "expectancyUsd": -8.41,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 347,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.81,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -8.41,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.43,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -29.18,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-164",
+   "strategy": "momentum",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 800,
+    "returnPct": -30.55,
+    "maxDrawdownPct": 35.14,
+    "profitFactor": 0.9,
+    "winRatePct": 34.88,
+    "expectancyUsd": -3.82,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 800,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.9,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -3.82,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.14,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -30.55,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-165",
+   "strategy": "vwap_reclaim",
+   "assetClass": "equity",
+   "symbol": "TSLA",
+   "interval": "15min",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 1261,
+    "returnPct": -26.46,
+    "maxDrawdownPct": 35.26,
+    "profitFactor": 0.95,
+    "winRatePct": 37.03,
+    "expectancyUsd": -2.1,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1261,
+     "pass": true
+    },
+    "profitFactor": {
+     "value": 0.95,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -2.1,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 35.26,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -26.46,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-166",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "AAPL",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 1.09,
+    "maxDrawdownPct": 1.65,
+    "profitFactor": 2.38,
+    "winRatePct": 50,
+    "expectancyUsd": 54.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 2.38,
+     "pass": true
+    },
+    "expectancy": {
+     "value": 54.5,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 1.65,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 1.09,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-167",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "AMZN",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 21,
+    "returnPct": -54.66,
+    "maxDrawdownPct": 65.99,
+    "profitFactor": 0.46,
+    "winRatePct": 47.62,
+    "expectancyUsd": -260.29,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 21,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.46,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -260.29,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 65.99,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -54.66,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-168",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "GOOGL",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 11,
+    "returnPct": -0.67,
+    "maxDrawdownPct": 31.02,
+    "profitFactor": 0.98,
+    "winRatePct": 54.55,
+    "expectancyUsd": -6.09,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 11,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0.98,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -6.09,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 31.02,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -0.67,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-169",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "META",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 7,
+    "returnPct": -54.36,
+    "maxDrawdownPct": 56.4,
+    "profitFactor": 0,
+    "winRatePct": 0,
+    "expectancyUsd": -776.57,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 7,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": 0,
+     "pass": false
+    },
+    "expectancy": {
+     "value": -776.57,
+     "pass": false
+    },
+    "maxDrawdown": {
+     "value": 56.4,
+     "pass": false
+    },
+    "totalReturn": {
+     "value": -54.36,
+     "pass": false
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-170",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "MSFT",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2019-06-10",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 3,
+    "returnPct": 1.22,
+    "maxDrawdownPct": 0.73,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 40.67,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 3,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 40.67,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.73,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 1.22,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-171",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "NVDA",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2024-12-02",
+    "to": "2026-06-01"
+   },
+   "metrics": {
+    "trades": 1,
+    "returnPct": 0.98,
+    "maxDrawdownPct": 1.14,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 97.95,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 1,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 97.95,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 1.14,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 0.98,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-172",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "SPY",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2026-03-11",
+    "to": "2026-06-01"
+   },
+   "metrics": {
+    "trades": 4,
+    "returnPct": 7.46,
+    "maxDrawdownPct": 1,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 183.52,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 4,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 183.52,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 1,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 7.46,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  },
+  {
+   "id": "run-173",
+   "strategy": "vol_premium",
+   "assetClass": "option",
+   "symbol": "TSLA",
+   "interval": "1day",
+   "riskProfile": null,
+   "period": {
+    "from": "2023-01-03",
+    "to": "2026-06-05"
+   },
+   "metrics": {
+    "trades": 2,
+    "returnPct": 2.77,
+    "maxDrawdownPct": 0.48,
+    "profitFactor": null,
+    "winRatePct": 100,
+    "expectancyUsd": 138.5,
+    "sharpe": null
+   },
+   "checks": {
+    "trades": {
+     "value": 2,
+     "pass": false
+    },
+    "profitFactor": {
+     "value": null,
+     "pass": false
+    },
+    "expectancy": {
+     "value": 138.5,
+     "pass": true
+    },
+    "maxDrawdown": {
+     "value": 0.48,
+     "pass": true
+    },
+    "totalReturn": {
+     "value": 2.77,
+     "pass": true
+    }
+   },
+   "verdict": "fail"
+  }
+ ]
+}
