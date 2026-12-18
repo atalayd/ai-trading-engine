@@ -14,7 +14,3 @@ onlyBuiltDependencies:
   - esbuild
   - msw
   - unrs-resolver
-
-overrides:
-  '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
-  rollup>@rollup/rollup-win32-x64-gnu: '-'

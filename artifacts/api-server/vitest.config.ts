@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import path from "node:path";
+import { randomBytes } from "node:crypto";
 
 export default defineConfig({
   test: {
@@ -7,7 +7,7 @@ export default defineConfig({
     environment: "node",
     pool: "forks",
     env: {
-      ENCRYPTION_KEY: "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE="
+      LOCAL_SECRET_KEY: randomBytes(32).toString("base64")
     }
   },
   resolve: {

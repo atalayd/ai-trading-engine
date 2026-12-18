@@ -1,9 +1,10 @@
 {
   "name": "ai-trading-engine",
+  "packageManager": "pnpm@10.33.2",
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "preinstall": "node -e \"const fs = require('fs'); try { fs.unlinkSync('package-lock.json'); fs.unlinkSync('yarn.lock'); } catch(e) {} if (!process.env.npm_config_user_agent?.startsWith('pnpm/')) { console.error('Use pnpm instead'); process.exit(1); }\"",
+    "start": "pnpm build && pnpm -C artifacts/api-server run engine:cockpit",
     "build": "pnpm -C artifacts/api-server run engine:build",
     "typecheck": "pnpm -C artifacts/api-server run typecheck",
     "test": "pnpm -C artifacts/api-server run test"

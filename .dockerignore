@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.store
+.git
+**/.env*
+**/.cockpit-key
+**/*.db*
+**/*.sqlite*
+**/*.log
