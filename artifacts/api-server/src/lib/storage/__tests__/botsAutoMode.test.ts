@@ -13,21 +13,18 @@ describe("bots auto-mode storage", () => {
     const b = s.getBot("b1")!;
     expect(b.riskProfile).toBe("conservative");
     expect(b.armState).toBe("unarmed");
-    expect(b.liveEnabled).toBe(0);
     s.close();
   });
 
-  it("upsert updates base fields but PRESERVES arm/live state (no REPLACE clobber)", () => {
+  it("upsert updates base fields but PRESERVES arm state (no REPLACE clobber)", () => {
     const s = new Store(":memory:");
     s.upsertBot(bot());
     s.setBotArm("b1", "armed", "vol_premium", "{}");
-    s.setBotLiveEnabled("b1", true);
     s.upsertBot(bot({ name: "X2", symbol: "QQQ", stakeUsd: 6000 })); // an edit
     const b = s.getBot("b1")!;
     expect(b.symbol).toBe("QQQ"); // base field updated
     expect(b.armState).toBe("armed"); // preserved
     expect(b.armedStrategy).toBe("vol_premium"); // preserved
-    expect(b.liveEnabled).toBe(1); // preserved
     s.close();
   });
 

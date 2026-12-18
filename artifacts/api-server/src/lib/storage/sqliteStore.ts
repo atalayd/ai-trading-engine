@@ -68,7 +68,6 @@ export interface BotRow {
   riskProfile?: string; // "conservative" (default) | "aggressive"
   armedStrategy?: string | null; // strategy the auto-mode backtest selected
   armState?: string; // "unarmed" | "armed" | "no_edge"
-  liveEnabled?: number; // 0/1 — per-bot gate; live keys only act on liveEnabled bots
   lastBacktestJson?: string | null;
   lastError?: string | null;
   lastRunAt?: string | null;
@@ -114,9 +113,10 @@ export class Store {
         id TEXT PRIMARY KEY, name TEXT, assetClass TEXT, strategy TEXT,
         mode TEXT, symbol TEXT, stakeUsd REAL, enabled INTEGER, createdAt TEXT
       );
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
     `);
     // Idempotent column adds (node:sqlite has no ADD COLUMN IF NOT EXISTS) — these
-    // back the auto-mode (arm/risk/live) and health features.
+    // back the auto-mode (arm/risk) and health features.
     const cols = new Set(
       (this.db.prepare("PRAGMA table_info(bots)").all() as { name: string }[]).map((c) => c.name),
     );
@@ -126,7 +126,6 @@ export class Store {
     addCol("riskProfile", "TEXT DEFAULT 'conservative'");
     addCol("armedStrategy", "TEXT");
     addCol("armState", "TEXT DEFAULT 'unarmed'");
-    addCol("liveEnabled", "INTEGER DEFAULT 0");
     addCol("lastBacktestJson", "TEXT");
     addCol("lastError", "TEXT");
     addCol("lastRunAt", "TEXT");
@@ -239,18 +238,18 @@ export class Store {
     return this.db.prepare("SELECT * FROM bots WHERE id = ?").get(id) as unknown as BotRow | undefined;
   }
 
-  /** Create/update a bot WITHOUT clobbering arm/live/health state on update (UPSERT, not REPLACE). */
+  /** Create/update a bot WITHOUT clobbering arm/health state on update (UPSERT, not REPLACE). */
   upsertBot(b: BotRow): void {
     this.db
       .prepare(
-        `INSERT INTO bots (id, name, assetClass, strategy, mode, symbol, stakeUsd, enabled, createdAt, riskProfile, starred, armState, lastBacktestJson)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO bots (id, name, assetClass, strategy, mode, symbol, stakeUsd, enabled, createdAt, riskProfile, starred, armState, armedStrategy, lastBacktestJson)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name=excluded.name, assetClass=excluded.assetClass, strategy=excluded.strategy,
            mode=excluded.mode, symbol=excluded.symbol, stakeUsd=excluded.stakeUsd,
            enabled=excluded.enabled, riskProfile=excluded.riskProfile, starred=excluded.starred`,
       )
-      .run(b.id, b.name, b.assetClass, b.strategy, b.mode, b.symbol, b.stakeUsd, b.enabled, b.createdAt, b.riskProfile ?? "conservative", b.starred ?? 0, b.armState ?? "unarmed", b.lastBacktestJson ?? null);
+      .run(b.id, b.name, b.assetClass, b.strategy, b.mode, b.symbol, b.stakeUsd, b.enabled, b.createdAt, b.riskProfile ?? "conservative", b.starred ?? 0, b.armState ?? "unarmed", b.armedStrategy ?? null, b.lastBacktestJson ?? null);
   }
 
   setBotEnabled(id: string, enabled: boolean): void {
@@ -262,10 +261,6 @@ export class Store {
     this.db
       .prepare("UPDATE bots SET armState = ?, armedStrategy = ?, lastBacktestJson = ? WHERE id = ?")
       .run(armState, armedStrategy, lastBacktestJson, id);
-  }
-
-  setBotLiveEnabled(id: string, enabled: boolean): void {
-    this.db.prepare("UPDATE bots SET liveEnabled = ? WHERE id = ?").run(enabled ? 1 : 0, id);
   }
 
   /** Record a cycle outcome for health: clears the error streak on success, increments on failure. */
@@ -280,12 +275,23 @@ export class Store {
   }
 
   deleteBot(id: string): void {
-    // Close all open trades for this bot first — prevents ghost positions from
-    // permanently eating the Risk Governor's aggregate risk budget.
-    this.db.prepare(
-      "UPDATE trades SET closedAt = ?, exitPrice = 0, pnlUsd = 0 WHERE strategy = ? AND closedAt IS NULL"
-    ).run(new Date().toISOString(), id);
-    this.db.prepare("DELETE FROM bots WHERE id = ?").run(id);
+    this.tx(() => {
+      if (this.db.prepare("SELECT 1 FROM trades WHERE strategy = ? AND closedAt IS NULL").get(id)) {
+        throw new Error("Cannot delete a bot with an open position.");
+      }
+      this.db.prepare("DELETE FROM bots WHERE id = ?").run(id);
+    });
+  }
+
+  // ---------- small engine state (demo account, flags) ----------
+
+  getMeta(key: string): string | null {
+    const row = this.db.prepare("SELECT v FROM meta WHERE k = ?").get(key) as { v: string } | undefined;
+    return row?.v ?? null;
+  }
+
+  setMeta(key: string, value: string): void {
+    this.db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)").run(key, value);
   }
 
   // ---------- equity curve ----------
