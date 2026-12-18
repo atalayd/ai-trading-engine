@@ -1,0 +1,62 @@
+# Compiled output
+dist
+tmp
+out-tsc
+*.tsbuildinfo
+
+# Dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Environment secrets — never commit
+.env
+.env.local
+.env*.local
+
+# AI assistant local state
+.claude/
+.agents/
+
+# Local encryption key for cockpit settings
+.cockpit-key
+
+# SQLite databases — local cache + engine journal. NEVER commit (some grew past 2GB).
+*.db
+*.sqlite
+*.db-wal
+*.db-shm
+
+# Debug artifacts
+.playwright-mcp/
+cockpit*.png
+lab-*.png
+*.tmp
