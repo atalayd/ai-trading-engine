@@ -148,6 +148,25 @@ describe("sliceByTimeframe", () => {
     expect(report.overallPass).toBe(false);
   });
 
+  it("verdict is stale when the full run fails but a recent window with trades passes", () => {
+    const curve = risingCurve(400);
+    const trades = spreadTrades(curve, 20, 50);
+    const report = sliceByTimeframe(curve, trades);
+    expect(report.overallPass).toBe(false); // 20 trades is below the gate's 30
+    expect(report.verdict).toBe("stale");
+  });
+
+  it("verdict stays weak when the recent windows passed only because nothing traded", () => {
+    const curve = risingCurve(400, 10000, 0);
+    const early = curve.slice(0, 100);
+    const trades = spreadTrades(early, 10, -50);
+    const report = sliceByTimeframe(curve, trades);
+    const m1 = report.windows.find((w) => w.timeframe === "1M")!;
+    expect(m1).toMatchObject({ tradeCount: 0, pass: true });
+    expect(report.overallPass).toBe(false);
+    expect(report.verdict).toBe("weak");
+  });
+
   it("verdict is decaying when ALL passes but recent 1M/3M negative", () => {
     // Curve that was good but recently dipped
     const curve = risingCurve(1500, 10000, 0.002);

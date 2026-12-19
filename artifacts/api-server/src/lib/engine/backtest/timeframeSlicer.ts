@@ -286,7 +286,8 @@ export function sliceByTimeframe(
     verdict = "strong";
   } else if (overallPass && (m1Window.returnPct < 0 || m3Window.returnPct < 0)) {
     verdict = "decaying";
-  } else if (!overallPass && (m1Window.pass || m3Window.pass || windows.some((w) => w.timeframe === "1Y" && w.pass))) {
+  } else if (!overallPass && windows.some((w) => ["1M", "3M", "1Y"].includes(w.timeframe) && w.pass && w.tradeCount > 0)) {
+    // A recent window with no trades has nothing to judge, so it cannot lift a failed run.
     verdict = "stale";
   } else {
     verdict = "weak";

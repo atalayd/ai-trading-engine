@@ -13,7 +13,7 @@ const TOPICS: Topic[] = [
   },
   {
     match: /\b(verdict|strong|stale|decay|weak|window)/i,
-    answer: "The verdict looks at the same backtest cut into recent windows. Strong means the full run passes and the last one and three months are healthy. Decaying means the full run passes but recent months are negative. Stale means it only worked further back. Weak means the full run fails. Only strong strategies can be armed.",
+    answer: "The verdict looks at the same backtest cut into recent windows. Strong means the full run passes and the last one and three months are healthy. Decaying means the full run passes but recent months are negative. Stale means the full run fails but a recent window with trades in it passes, so it may only be working lately. Weak means the full run fails and no recent window with trades passes. Only strong strategies can be armed.",
   },
   {
     match: /\b(risk|governor|cap|budget|stake|size|sizing)/i,
