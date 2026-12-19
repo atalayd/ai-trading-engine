@@ -183,6 +183,19 @@ describe("sliceByTimeframe", () => {
     expect(report.verdict).toBe("decaying");
   });
 
+  it("verdict is decaying when ALL passes and the last 3 months gain but fail their own profit factor check", () => {
+    const curve = risingCurve(400);
+    const early = spreadTrades(curve.slice(0, 250), 40, 100);
+    const lastDays = curve.slice(-80);
+    const late = lastDays.slice(0, 6).map((p, i) => ({ entryDate: p.t, exitDate: p.t, pnlUsd: i < 2 ? 20 : -30 }));
+    const report = sliceByTimeframe(curve, [...early, ...late]);
+    const m3 = report.windows.find((w) => w.timeframe === "3M")!;
+    expect(m3.returnPct).toBeGreaterThan(0);
+    expect(m3.pass).toBe(false);
+    expect(report.overallPass).toBe(true);
+    expect(report.verdict).toBe("decaying");
+  });
+
   it("tradeCount reflects only trades whose exitDate is in the window", () => {
     const curve = risingCurve(100);
     // Create trades only in the first 50 days

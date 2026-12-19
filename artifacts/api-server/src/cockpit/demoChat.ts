@@ -12,8 +12,8 @@ const TOPICS: Topic[] = [
     answer: `A strategy passes the promotion gate only if its full backtest has at least ${g.minTrades} trades, a profit factor of ${g.minProfitFactor} or more, a positive average result per trade, a drawdown no deeper than ${g.maxDrawdownPct}% and a total return of at least ${g.minTotalReturnPct}%. Missing any one of those is a fail, and a bot cannot trade a strategy that failed.`,
   },
   {
-    match: /\b(verdict|strong|stale|decay|weak|window)/i,
-    answer: "The verdict looks at the same backtest cut into recent windows. Strong means the full run passes and the last one and three months are healthy. Decaying means the full run passes but recent months are negative. Stale means the full run fails but a recent window with trades in it passes, so it may only be working lately. Weak means the full run fails and no recent window with trades passes. Only strong strategies can be armed.",
+    match: /\b(verdict|strong|stale|recent only|decay|weak|window)/i,
+    answer: "The verdict looks at the same backtest cut into recent windows. Strong means the full run passes and the last one and three months are healthy. Decaying means the full run passes but the last one or three months lost money or failed their own checks. Recent only means the full run fails but a recent window with trades in it passes, so it may only be working lately. Weak means the full run fails and no recent window with trades passes. Only strong strategies can be armed.",
   },
   {
     match: /\b(risk|governor|cap|budget|stake|size|sizing)/i,

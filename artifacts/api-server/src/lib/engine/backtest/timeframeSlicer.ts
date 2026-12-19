@@ -284,7 +284,8 @@ export function sliceByTimeframe(
   let verdict: TimeframeReport["verdict"];
   if (overallPass && recencyHealthy) {
     verdict = "strong";
-  } else if (overallPass && (m1Window.returnPct < 0 || m3Window.returnPct < 0)) {
+  } else if (overallPass) {
+    // The full run passes but the last 1 or 3 months lost money or failed their own checks.
     verdict = "decaying";
   } else if (!overallPass && windows.some((w) => ["1M", "3M", "1Y"].includes(w.timeframe) && w.pass && w.tradeCount > 0)) {
     // A recent window with no trades has nothing to judge, so it cannot lift a failed run.
