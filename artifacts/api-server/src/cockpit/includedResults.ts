@@ -1,12 +1,15 @@
 // The research results that ship with the repo (data/sample/backtests.json).
 // Plain JSON so anyone can read or replace it. Validated on load so a hand-edited
 // file fails loudly instead of showing half a table.
+// Verdicts only: the developer's return and money figures are not published, so
+// apart from trade count and max drawdown a check carries only pass or fail.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
-const Check = z.object({ value: z.number().nullable(), pass: z.boolean() });
+const Measured = z.object({ value: z.number().nullable(), pass: z.boolean() }).strict();
+const PassOnly = z.object({ pass: z.boolean() }).strict();
 
 const Run = z.object({
   id: z.string().regex(/^run-\d{3}$/),
@@ -18,14 +21,9 @@ const Run = z.object({
   period: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   metrics: z.object({
     trades: z.number().int().nonnegative(),
-    returnPct: z.number().nullable(),
     maxDrawdownPct: z.number().nullable(),
-    profitFactor: z.number().nullable(),
-    winRatePct: z.number().nullable(),
-    expectancyUsd: z.number().nullable(),
-    sharpe: z.number().nullable(),
   }).strict(),
-  checks: z.object({ trades: Check, profitFactor: Check, expectancy: Check, maxDrawdown: Check, totalReturn: Check }).strict(),
+  checks: z.object({ trades: Measured, profitFactor: PassOnly, expectancy: PassOnly, maxDrawdown: Measured, totalReturn: PassOnly }).strict(),
   verdict: z.enum(["pass", "fail"]),
 }).strict();
 

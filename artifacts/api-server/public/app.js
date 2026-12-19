@@ -399,10 +399,22 @@ async function loadResearchCard() {
 
 let INC_LIMIT = 10;
 let INC_SEL = null;
+// Same order as the gate checks in the detail card.
+const INC_CHECKS = [["trades", "Trades"], ["profitFactor", "Profit factor"], ["expectancy", "Average result per trade"], ["maxDrawdown", "Max drawdown"], ["totalReturn", "Total return"]];
+function checksPassed(r) { return INC_CHECKS.filter(([k]) => r.checks[k].pass).length; }
 function incFiltered(inc) {
   const market = $("#inc_market").value;
   const verdict = $("#inc_verdict").value;
-  return inc.runs.filter((r) => (!market || r.assetClass === market) && (!verdict || r.verdict === verdict));
+  return inc.runs
+    .filter((r) => (!market || r.assetClass === market) && (!verdict || r.verdict === verdict))
+    .sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === "pass" ? -1 : 1) || checksPassed(b) - checksPassed(a) || a.symbol.localeCompare(b.symbol));
+}
+
+function checkMarks(r) {
+  const n = checksPassed(r);
+  return '<span><span class="marks" role="img" aria-label="' + n + " of " + INC_CHECKS.length + ' checks passed">' +
+    INC_CHECKS.map(([k, name]) => '<span class="m ' + (r.checks[k].pass ? "pass" : "fail") + '" title="' + esc(name) + (r.checks[k].pass ? ": pass" : ": fail") + '">' + svgMark(r.checks[k].pass) + "</span>").join("") +
+    '</span> <span class="sub" aria-hidden="true">' + n + "/" + INC_CHECKS.length + "</span></span>";
 }
 
 async function renderIncluded() {
@@ -426,9 +438,8 @@ async function renderIncluded() {
       '<td data-label="Bars" class="nowrap">' + esc(BARS[r.interval] || r.interval) + "</td>" +
       '<td data-label="Period" class="nowrap">' + esc(periodLabel(r.period)) + "</td>" +
       '<td data-label="Trades" class="num">' + m.trades + "</td>" +
-      '<td data-label="Return" class="num ' + signClass(m.returnPct) + '">' + pct(m.returnPct) + "</td>" +
       '<td data-label="Max DD" class="num">' + pct(m.maxDrawdownPct) + "</td>" +
-      '<td data-label="PF" class="num">' + num(m.profitFactor) + "</td>" +
+      '<td data-label="Checks" class="nowrap">' + checkMarks(r) + "</td>" +
       '<td data-label="Gate"><span class="pill ' + r.verdict + '">' + (r.verdict === "pass" ? "pass" : "fail") + "</span></td>";
     tb.append(tr);
   });
@@ -443,14 +454,16 @@ $("#inctbl tbody").addEventListener("keydown", (e) => { const tr = e.target.clos
 $("#inc_more").addEventListener("click", () => { INC_LIMIT += 25; renderIncluded(); });
 ["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 10; renderIncluded(); }));
 
+// Included runs carry a measured value for trades and drawdown only; the other
+// checks are pass or fail.
 function gateRows(run, gate) {
   const c = run.checks;
   return [
     ["Trades", String(c.trades.value ?? "–"), "at least " + gate.minTrades, c.trades.pass],
-    ["Profit factor", num(c.profitFactor.value), gate.minProfitFactor + " or more", c.profitFactor.pass],
-    ["Average result per trade", money(c.expectancy.value, 2), "above " + money(gate.minExpectancyUsd), c.expectancy.pass],
+    ["Profit factor", "", gate.minProfitFactor + " or more", c.profitFactor.pass],
+    ["Average result per trade", "", "above " + money(gate.minExpectancyUsd), c.expectancy.pass],
     ["Max drawdown", pct(c.maxDrawdown.value), gate.maxDrawdownPct + "% or less", c.maxDrawdown.pass],
-    ["Total return", pct(c.totalReturn.value), gate.minTotalReturnPct + "% or more", c.totalReturn.pass],
+    ["Total return", "", gate.minTotalReturnPct + "% or more", c.totalReturn.pass],
   ];
 }
 
@@ -470,11 +483,11 @@ async function selectIncluded(id) {
     '<div class="detail" aria-live="polite">' +
     '<div class="row between"><div class="hd">' + esc(run.symbol) + " · " + esc(strategyLabel(run.strategy)) + "</div>" +
     '<span class="pill">' + esc(MARKET[run.assetClass]) + (run.riskProfile ? " · " + esc(RISK[run.riskProfile]) : "") + "</span></div>" +
-    '<div class="mut">' + esc(fmtDate(run.period.from)) + " to " + esc(fmtDate(run.period.to)) + " · " + esc((BARS[run.interval] || run.interval).toLowerCase()) + " bars · " + m.trades + " trades · win rate " + pct(m.winRatePct) + (m.sharpe != null ? " · Sharpe " + num(m.sharpe) : "") + "</div>" +
+    '<div class="mut">' + esc(fmtDate(run.period.from)) + " to " + esc(fmtDate(run.period.to)) + " · " + esc((BARS[run.interval] || run.interval).toLowerCase()) + " bars · " + m.trades + " trades · " + checksPassed(run) + " of " + INC_CHECKS.length + " checks passed</div>" +
     '<div class="checks">' + checks + "</div>" +
     '<div class="verdict ' + run.verdict + '" style="animation-delay:' + (5 * 80 + 120) + 'ms">' + svgMark(run.verdict === "pass") + (run.verdict === "pass" ? "Passed the gate" : "Failed the gate") + "</div>" +
     '<div class="row between mt"><span class="mut small">' +
-    (synthetic ? "No market data key, so this runs the same strategy on the synthetic symbol " + esc(target) + ". The numbers will not match the ones above." : "Runs this strategy again on fresh market data for " + esc(run.symbol) + ".") +
+    (synthetic ? "No market data key, so this runs the same strategy on the synthetic symbol " + esc(target) + " and shows all of its numbers." : "Runs this strategy again on fresh market data for " + esc(run.symbol) + " and shows all of its numbers.") +
     '</span><button class="sm" id="inc_rerun">Run again</button></div></div>';
   $("#inc_rerun").addEventListener("click", () => rerunIncluded(run));
   $("#inc_detail .detail").scrollIntoView({ block: "nearest", behavior: REDUCED.matches ? "auto" : "smooth" });

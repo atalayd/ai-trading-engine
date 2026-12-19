@@ -43,14 +43,36 @@ describe("bundled research results", () => {
   });
 
   it("label each verdict the way the promotion gate would", () => {
-    const { runs } = IncludedResultsSchema.parse(raw);
+    const { gate, runs } = IncludedResultsSchema.parse(raw);
+    expect(gate).toEqual(DEFAULT_GATE);
     for (const run of runs) {
-      const m = run.metrics;
-      const verdict = evaluatePromotionGate({
-        tradeCount: m.trades, profitFactor: m.profitFactor, expectancyUsd: m.expectancyUsd,
-        maxDrawdownPct: m.maxDrawdownPct ?? Number.NaN, totalReturnPct: m.returnPct ?? Number.NaN,
+      const c = run.checks;
+      expect(c.trades.value, run.id).toBe(run.metrics.trades);
+      expect(c.maxDrawdown.value, run.id).toBe(run.metrics.maxDrawdownPct);
+      // Only these two measurements ship, so only their checks can be recomputed here.
+      const recomputed = evaluatePromotionGate({
+        tradeCount: run.metrics.trades, profitFactor: Number.POSITIVE_INFINITY, expectancyUsd: 1,
+        maxDrawdownPct: run.metrics.maxDrawdownPct ?? Number.NaN, totalReturnPct: 0,
       }, DEFAULT_GATE);
-      expect(verdict.pass ? "pass" : "fail", run.id).toBe(run.verdict);
+      expect(c.trades.pass, run.id).toBe(!recomputed.reasons.some((r) => r.startsWith("too few trades")));
+      expect(c.maxDrawdown.pass, run.id).toBe(!recomputed.reasons.some((r) => r.startsWith("max drawdown")));
+      const all = c.trades.pass && c.profitFactor.pass && c.expectancy.pass && c.maxDrawdown.pass && c.totalReturn.pass;
+      expect(all ? "pass" : "fail", run.id).toBe(run.verdict);
     }
+  });
+
+  // The developer's return and money figures are not published (owner decision, 2026-12-18).
+  it("never carry return, profit factor, win rate, expectancy, Sharpe or money figures", () => {
+    const removed = /^(returnPct|totalReturnPct|profitFactor|winRatePct|expectancyUsd|expectancy|sharpe|pnl|pnlUsd|equity|value)$/;
+    const runs = (raw as { runs: { metrics: object; checks: Record<string, object> }[] }).runs;
+    for (const run of runs) {
+      expect(Object.keys(run.metrics).filter((k) => removed.test(k))).toEqual([]);
+      for (const name of ["profitFactor", "expectancy", "totalReturn"]) {
+        expect(Object.keys(run.checks[name] ?? {}), name).toEqual(["pass"]);
+      }
+    }
+    const text = readFileSync(file ?? "", "utf8");
+    expect(text).not.toMatch(/"(returnPct|totalReturnPct|winRatePct|expectancyUsd|sharpe)"/);
+    expect(text).not.toMatch(/\$/);
   });
 });

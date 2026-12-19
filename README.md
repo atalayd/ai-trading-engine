@@ -6,7 +6,7 @@ A dashboard that runs on your own computer. You use it to backtest trading strat
 
 ## What you can do
 
-- Browse 173 backtests from the developer's own research, with the period each one covers and the checks it passed or failed.
+- Browse the verdicts of 173 backtests from the developer's own research, with the period each one covers and the checks it passed or failed.
 - Run new backtests in the Backtest Lab. Without a market data key the Lab uses made-up prices for two synthetic symbols, DEMO and DEMO/USD.
 - Create bots with their own budget and risk profile, start and pause them, or stop every bot with one button.
 - Read every trade in the journal and watch how much of the account's risk cap is in use.
@@ -27,7 +27,7 @@ Then open http://localhost:8787. Set `COCKPIT_PORT` if that port is taken. With 
 
 There are no user accounts. Each person runs their own copy on their own computer. A new copy comes with the same included results and a fresh demo account, and keeps its data in local SQLite files.
 
-![One included run in the Backtest Lab that passed two of the five gate checks and failed the gate](docs/backtest-lab.png)
+![Included results in the Backtest Lab, with each run's trade count, drawdown, five gate checks and verdict](docs/backtest-lab.png)
 
 ## How it works
 
@@ -51,7 +51,7 @@ Each trade is sized with the Kelly formula, which turns the win rate and the siz
 
 In demo mode the broker is a simulator. It prices a synthetic option chain with Black-Scholes, the standard formula for what an option is worth. Orders fill at the worse of the two quoted prices, as they would at a real broker: sells at the bid, the highest price a buyer offers, and buys at the ask, the lowest price a seller accepts. Spreads that reach expiry are settled.
 
-The included results live in [`data/sample/backtests.json`](data/sample/backtests.json) as plain JSON. They hold backtest metrics only: symbol, strategy, period, trade count, return, drawdown, profit factor, win rate and the gate checks. Nothing in the file comes from a brokerage account.
+The included results live in [`data/sample/backtests.json`](data/sample/backtests.json) as plain JSON. For each run the file holds the symbol, strategy, period, trade count, maximum drawdown and whether each gate check passed. The developer keeps the return figures of his own runs private, so they are not in the file. Press "Run again" on a run in the Lab to test it yourself and see all the numbers. Nothing in the file comes from a brokerage account.
 
 ![A Lab run on the synthetic symbol DEMO with its equity curve, results row and gate checks](docs/synthetic-run.png)
 

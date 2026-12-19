@@ -123,6 +123,12 @@ canvas{width:100%;height:220px;display:block}
 .research-legend b{color:var(--fg)}
 .nowrap{white-space:nowrap}
 .inc-table td.strat{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inc-why{margin-top:10px;font-size:13px;color:#cfdbec;max-width:780px}
+.marks{display:inline-flex;gap:3px;vertical-align:middle}
+.marks .m{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.marks .m svg{width:10px;height:10px}
+.marks .m.pass{background:#22c98a22;color:var(--good)}
+.marks .m.fail{background:#ff5c6c22;color:var(--bad)}
 
 /* gate checks */
 .detail{margin-top:14px;padding:16px;border:1px solid var(--bd);border-radius:12px;background:var(--bg2);animation:rise .3s var(--ease-out) both}
@@ -236,6 +242,7 @@ tr.flash{background:#3aa0ff26}
   table.stack.inc-table td.strat{grid-column:1 / -1;grid-row:2;text-align:left}
   table.stack.inc-table td[data-label="Gate"]::before,table.stack.inc-table td.strat::before{content:none}
   table.stack.inc-table td[data-label="Period"]{grid-column:span 2}
+  table.stack.inc-table td[data-label="Checks"]{grid-column:span 3}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
