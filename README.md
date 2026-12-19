@@ -51,7 +51,7 @@ Each trade is sized with the Kelly formula, which turns the win rate and the siz
 
 In demo mode the broker is a simulator. It prices a synthetic option chain with Black-Scholes, the standard formula for what an option is worth. Orders fill at the worse of the two quoted prices, as they would at a real broker: sells at the bid, the highest price a buyer offers, and buys at the ask, the lowest price a seller accepts. Spreads that reach expiry are settled.
 
-The included results live in [`data/sample/backtests.json`](data/sample/backtests.json) as plain JSON. For each run the file holds the symbol, strategy, period, trade count, maximum drawdown and whether each gate check passed. The developer keeps the return figures of his own runs private, so they are not in the file. Press "Run again" on a run in the Lab to test it yourself and see all the numbers. Nothing in the file comes from a brokerage account.
+The included results live in [`data/sample/backtests.json`](data/sample/backtests.json) as plain JSON. For each run the file holds the symbol, strategy, period, trade count, maximum drawdown and whether each gate check passed. The return figures from the developer's runs are kept private, so they are not in the file. Press "Run again" on a run in the Lab to test it yourself and see all the numbers. Nothing in the file comes from a brokerage account.
 
 ![A Lab run on the synthetic symbol DEMO with its equity curve, results row and gate checks](docs/synthetic-run.png)
 
