@@ -76,8 +76,44 @@ function toast(message, kind = "") {
   setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 250); }, 4200);
 }
 
+// Help marks ("?") open on tap and on keyboard focus as well as on hover, since a
+// phone has no hover and a title attribute never shows there.
+const TIP = document.createElement("div");
+TIP.className = "tip";
+TIP.id = "tip";
+TIP.setAttribute("role", "tooltip");
+TIP.hidden = true;
+document.body.append(TIP);
+let tipFor = null;
+function showTip(q) {
+  if (tipFor && tipFor !== q) tipFor.removeAttribute("aria-describedby");
+  tipFor = q;
+  TIP.textContent = q.dataset.tip;
+  TIP.hidden = false;
+  q.setAttribute("aria-describedby", "tip");
+  const r = q.getBoundingClientRect();
+  const w = TIP.offsetWidth;
+  const h = TIP.offsetHeight;
+  TIP.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  // Below the mark, or above it when the screen has no room left underneath.
+  const below = r.bottom + 8 + h <= window.innerHeight;
+  TIP.style.top = (below ? r.bottom + 8 : r.top - 8 - h) + window.scrollY + "px";
+}
+function hideTip() {
+  if (tipFor) tipFor.removeAttribute("aria-describedby");
+  tipFor = null;
+  TIP.hidden = true;
+}
+document.addEventListener("click", (e) => { const q = e.target.closest(".q"); if (q) showTip(q); else hideTip(); });
+document.addEventListener("focusin", (e) => { if (e.target.matches(".q")) showTip(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target === tipFor) hideTip(); });
+document.addEventListener("mouseover", (e) => { const q = e.target.closest(".q"); if (q) showTip(q); });
+document.addEventListener("mouseout", (e) => { if (e.target === tipFor && document.activeElement !== tipFor) hideTip(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+
 // A small modal that replaces confirm(). Resolves with the form values, true, or null.
-function dialog({ title, body, ok = "OK", danger = false, form = false }) {
+// `validate` returns a problem to show inside the dialog, which then stays open.
+function dialog({ title, body, ok = "OK", danger = false, form = false, info = false, validate = null }) {
   const modal = $("#modal");
   const okBtn = $("#modal-ok");
   const cancelBtn = $("#modal-cancel");
@@ -86,10 +122,16 @@ function dialog({ title, body, ok = "OK", danger = false, form = false }) {
   const bodyEl = $("#modal-body");
   bodyEl.innerHTML = "";
   if (typeof body === "string") { const p = document.createElement("p"); p.textContent = body; bodyEl.append(p); } else if (body) bodyEl.append(body);
+  const problemEl = document.createElement("div");
+  problemEl.className = "note bad";
+  problemEl.setAttribute("role", "alert");
+  bodyEl.append(problemEl);
   okBtn.textContent = ok;
   okBtn.className = danger ? "modal-ok-danger" : "";
+  cancelBtn.hidden = info;
   modal.hidden = false;
-  (bodyEl.querySelector("input,select") || okBtn).focus();
+  // A destructive button never starts focused, so Enter cannot delete by accident.
+  (bodyEl.querySelector("input,select") || (danger ? cancelBtn : okBtn)).focus();
   return new Promise((resolve) => {
     const close = (value) => {
       modal.hidden = true;
@@ -103,6 +145,8 @@ function dialog({ title, body, ok = "OK", danger = false, form = false }) {
       if (!form) return close(true);
       const values = {};
       $$("input,select", bodyEl).forEach((el) => { values[el.name] = el.value; });
+      const problem = validate && validate(values);
+      if (problem) { problemEl.textContent = problem; return; }
       close(values);
     };
     cancelBtn.onclick = () => close(null);
@@ -792,7 +836,7 @@ async function loadBots() {
       (b.mode === "auto" ? '<button class="ghost sm" data-act="arm" data-id="' + esc(b.id) + '">Arm</button>' : "") +
       '<button class="ghost sm" data-act="toggle" data-id="' + esc(b.id) + '">' + (b.enabled ? "Pause" : "Start") + "</button>" +
       '<button class="ghost sm" data-act="edit" data-id="' + esc(b.id) + '">Edit</button>' +
-      '<button class="danger sm" data-act="delete" data-id="' + esc(b.id) + '"' + (b.openPositions > 0 ? ' disabled title="Close its open spread first"' : "") + ">Delete</button></div></td>";
+      '<button class="danger sm" data-act="delete" data-id="' + esc(b.id) + '"' + (b.openPositions > 0 ? ' aria-disabled="true"' : "") + ">Delete</button></div></td>";
     tb.append(tr);
   });
   FLASH.clear();
@@ -827,12 +871,13 @@ $("#bottbl tbody").addEventListener("click", async (e) => {
       form.innerHTML = '<label for="m_stake">Budget (USD)</label><input id="m_stake" name="stakeUsd" type="number" min="100" step="100" value="' + esc(bot.stakeUsd) + '">' +
         '<label for="m_risk">Risk profile</label><select id="m_risk" name="riskProfile"><option value="conservative">Conservative: 1% per trade, 10% total</option><option value="aggressive">Aggressive: 3% per trade, 25% total</option></select>';
       $("select", form).value = bot.riskProfile;
-      const values = await dialog({ title: "Edit " + bot.name, body: form, ok: "Save", form: true });
+      const values = await dialog({ title: "Edit " + bot.name, body: form, ok: "Save", form: true, validate: (v) => botFormProblem({ name: bot.name, stakeUsd: Number(v.stakeUsd) }) });
       if (!values) return;
-      const problem = botFormProblem({ name: bot.name, stakeUsd: Number(values.stakeUsd) });
-      if (problem) { toast(problem, "bad"); return; }
       await api("/api/bots/" + encodeURIComponent(id), { method: "PATCH", body: { stakeUsd: Number(values.stakeUsd), riskProfile: values.riskProfile } });
       toast("Saved " + bot.name + ".", "good");
+    } else if (act === "delete" && bot.openPositions > 0) {
+      await dialog({ title: bot.name + " still holds a spread", body: "A bot with an open spread cannot be deleted yet. Keep it running and it closes the spread by its own rules: once it has kept half the credit, once the loss reaches twice the credit, or 21 days before expiry. Then delete it.", info: true });
+      return;
     } else if (act === "delete") {
       const ok = await dialog({ title: "Delete " + bot.name + "?", body: "The bot is removed. Its past trades stay in the journal.", ok: "Delete", danger: true });
       if (!ok) return;
@@ -967,8 +1012,10 @@ $("#chat_suggest").addEventListener("click", (e) => { const c = e.target.closest
 // ---------- settings ----------
 
 const AI_FIELDS = [["anthropic", "Anthropic"], ["openai", "OpenAI"], ["gemini", "Gemini"], ["openrouter", "OpenRouter"], ["deepseek", "DeepSeek"], ["mimo", "MiMo"], ["custom", "Local model (optional key)"]];
+let SETTINGS = null;
 async function loadSettings() {
   const s = await api("/api/settings");
+  SETTINGS = s;
   const conn = $("#conn");
   const demo = s.mode === "demo";
   conn.innerHTML = '<span class="dot' + (demo ? " demo" : s.connected ? "" : " bad") + '"></span>' + esc(demo ? "Simulated demo account" : s.connected ? "Alpaca paper account" : "Paper account not reachable");
@@ -990,6 +1037,9 @@ async function loadSettings() {
 $("#s_ai_save").addEventListener("click", async () => {
   const body = { mimoBaseUrl: $("#s_mimo_url").value, mimoModel: $("#s_mimo_model").value, customBaseUrl: $("#s_custom_url").value, customModel: $("#s_custom_model").value };
   AI_FIELDS.forEach(([id]) => { const v = $("#s_" + id + "_key").value.trim(); if (v) body["aiKey_" + id] = v; });
+  const typedKey = Object.keys(body).some((k) => k.startsWith("aiKey_"));
+  const changed = ["mimoBaseUrl", "mimoModel", "customBaseUrl", "customModel"].some((k) => body[k].trim() !== (SETTINGS[k] || ""));
+  if (!typedKey && !changed) { $("#s_ai_msg").textContent = "Nothing to save. Type a key or change a model setting first."; return; }
   try { await api("/api/settings", { method: "POST", body }); $("#s_ai_msg").textContent = "Saved."; await loadSettings(); await loadStatus(); pickChatProvider(); }
   catch (err) { $("#s_ai_msg").textContent = err.message; }
 });

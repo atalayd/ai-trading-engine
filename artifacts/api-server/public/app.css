@@ -1,10 +1,13 @@
 :root{
+  color-scheme:dark;
   --bg:#080b12;--bg2:#0d1220;--card:#121a2b;--bd:#243049;--fg:#eaf1fb;--mut:#8aa0bd;
   --accent:#3aa0ff;--accent2:#7c5cff;--good:#22c98a;--bad:#ff5c6c;--warn:#ffb13a;
   --strong:#22c98a;--decaying:#ffb13a;--stale:#ff9f43;--weak:#ff5c6c;
   --ease-out:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
+/* Elements with their own display rule (the banner, phone tables) still hide. */
+[hidden]{display:none!important}
 html,body{margin:0}
 html{scrollbar-gutter:stable}
 body{font:14px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#16224033,transparent),var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
@@ -45,6 +48,7 @@ h1{font-size:20px;margin:0;letter-spacing:.2px;display:flex;align-items:center;g
 .v.sm{font-size:18px}
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
 .small{font-size:12px}.tiny{font-size:11px;margin-top:6px}
+.tip{position:absolute;z-index:50;max-width:min(280px,calc(100vw - 16px));padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 8px 24px #0008;font-size:12px;line-height:1.45;color:var(--fg);text-transform:none;letter-spacing:normal;pointer-events:none;animation:rise .15s var(--ease-out) both}
 .q{cursor:help;color:var(--accent);font-size:10px;vertical-align:super;margin-left:2px;border:1px solid #3aa0ff66;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
 .hd{font-size:15px;font-weight:700;margin:0 0 4px}
 code{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:12px}
@@ -52,7 +56,7 @@ code{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:
 button{background:linear-gradient(180deg,var(--accent),#2a78d8);color:#03101f;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;transition:transform .12s var(--ease-out),filter .15s}
 button:hover{filter:brightness(1.08)}
 button:active:not(:disabled){transform:scale(.97)}
-button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button:disabled,button[aria-disabled="true"]{opacity:.45;cursor:not-allowed;filter:none}
 button.ghost{background:transparent;color:var(--fg);border:1px solid var(--bd)}
 button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 button.sm{padding:5px 10px;font-size:12px;border-radius:7px}

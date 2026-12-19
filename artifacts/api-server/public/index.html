@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <meta name="cockpit-token" content="__COCKPIT_TOKEN__">
 <title>AI Trading Engine</title>
 <link rel="stylesheet" href="/app.css">
@@ -44,7 +45,7 @@
     <div class="card"><div class="k" id="equity-label">Account equity</div><div class="v" id="equity">&nbsp;</div><div class="mut" id="cash">&nbsp;</div></div>
     <div class="card"><div class="k">Bots running</div><div class="v" id="botcount">&nbsp;</div><div class="mut">Each bot has its own budget</div></div>
     <div class="card">
-      <div class="k">Account risk used <span class="q" tabindex="0" title="Worst-case loss of every open spread, added up, against the account cap. New trades stop when the cap is reached.">?</span></div>
+      <div class="k">Account risk used <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Worst-case loss of every open spread, added up, against the account cap. New trades stop when the cap is reached.">?</span></div>
       <div class="v sm" id="govtxt">&nbsp;</div>
       <div class="meter"><div id="govbar"></div></div>
     </div>
@@ -87,12 +88,13 @@
     <div class="tbl-wrap"><table class="inc-table stack" id="inctbl"><thead><tr>
       <th>Symbol</th><th>Strategy</th><th>Bars</th><th>Period</th><th class="num">Trades</th><th class="num">Return</th><th class="num">Max DD</th><th class="num">PF</th><th>Gate</th>
     </tr></thead><tbody></tbody></table></div>
+    <div class="note" id="inc_empty" hidden>No included runs match these filters. Try another market or show pass and fail.</div>
     <div class="row between mt-s"><span class="mut" id="inc-count"></span><button class="ghost sm" id="inc_more" hidden>Show more</button></div>
     <div id="inc_detail"></div>
   </div>
 
   <div class="card full mt" id="labform">
-    <div class="hd">Run a backtest <span class="q" tabindex="0" title="Runs one long backtest per strategy, then cuts the result into recent windows to check whether it still works in recent months.">?</span></div>
+    <div class="hd">Run a backtest <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Runs one long backtest per strategy, then cuts the result into recent windows to check whether it still works in recent months.">?</span></div>
     <div class="note synth-note" id="lab_synth_note" hidden>No market data key is set, so the Lab uses generated prices for the synthetic symbols DEMO and DEMO/USD. They are not real market data.</div>
     <div class="grid3 mt-s">
       <div><label for="lab_asset">Market</label><select id="lab_asset"><option value="equity">Stocks</option><option value="crypto">Crypto</option><option value="option">Options (put credit spreads)</option></select></div>
@@ -160,7 +162,7 @@
 <section class="panel" id="chat" role="tabpanel">
   <div class="card full">
     <div class="row between">
-      <div class="hd">Chat <span class="q" tabindex="0" title="Ask about the engine, the gate or your bots. It never places orders.">?</span></div>
+      <div class="hd">Chat <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Ask about the engine, the gate or your bots. It never places orders.">?</span></div>
       <select id="chat_provider" aria-label="AI provider" class="narrow">
         <option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option>
         <option value="openrouter">OpenRouter</option><option value="deepseek">DeepSeek</option><option value="mimo">MiMo</option><option value="custom">Local model</option>
