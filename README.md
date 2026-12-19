@@ -43,7 +43,7 @@ flowchart LR
 
 The promotion gate wants at least 30 trades, a profit factor of 1.3 or more, a positive average result per trade, a drawdown no deeper than 30% and a total return of at least 0%. Profit factor is the money won on winning trades divided by the money lost on losing ones, so 1.3 means $1.30 won for every $1 lost. Drawdown is the biggest fall from a high point before the account recovers.
 
-The Lab also scores the last week, month, 3 months and 1 to 3 years of each run on their own. A strategy that fails over the full run but passes in a recent window that has trades in it is marked stale, since it may only have worked lately. The Lab then redraws the trades at random 1,000 times and counts how many of those runs end with a gain.
+The Lab also scores the last week, month, 3 months and 1 to 3 years of each run on their own. A strategy that fails over the full run but passes in a recent window that has trades in it is marked "recent only", since it may only have worked lately. The Lab then redraws the trades at random 1,000 times and counts how many of those runs end with a gain.
 
 Bots trade one strategy, put credit spreads on US options, because it is the only one that passed the gate. A put credit spread sells a put option below the current price and buys a cheaper put further down. The bot is paid up front, and the most it can lose is known the moment the trade opens. The stock and crypto strategies stay in the Lab.
 

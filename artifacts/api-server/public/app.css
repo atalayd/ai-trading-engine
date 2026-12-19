@@ -215,6 +215,8 @@ tr.flash{background:#3aa0ff26}
   canvas{height:180px}
   .tf-table th:nth-child(4),.tf-table td:nth-child(4),.tf-table th:nth-child(7),.tf-table td:nth-child(7){display:none}
   .tf-table td.why{white-space:normal;min-width:90px}
+  /* Long strategy names wrap to two lines at most; the table scrolls sideways instead. */
+  table.cmp td:first-child{min-width:176px}
   table.stack thead{display:none}
   table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
   table.stack tr{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:8px 0}

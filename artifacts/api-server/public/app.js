@@ -50,6 +50,8 @@ function periodLabel(p) {
   return days < 120 ? fmtDate(p.from) + " to " + fmtDate(p.to) : fmtMonth(p.from) + " to " + fmtMonth(p.to);
 }
 const RISK = { conservative: "Conservative", aggressive: "Aggressive" };
+// The engine calls it "stale"; on screen it says what it means.
+const VERDICT = { strong: "strong", decaying: "decaying", stale: "recent only", weak: "weak" };
 
 function strategyLabel(id) {
   if (!id) return "–";
@@ -408,7 +410,7 @@ async function renderIncluded() {
   if (!inc) { $("#inc-sub").textContent = "No included results found in data/sample."; return; }
   const from = inc.runs.map((r) => r.period.from).sort()[0];
   const to = inc.runs.map((r) => r.period.to).sort().slice(-1)[0];
-  $("#inc-sub").textContent = inc.runs.length + " runs from the developer's research, covering " + fmtDate(from) + " to " + fmtDate(to) + ". " + inc.costs;
+  $("#inc-sub").textContent = inc.runs.length + " runs from the developer's research, covering " + fmtDate(from) + " to " + fmtDate(to) + ".";
   const rows = incFiltered(inc);
   const tb = $("#inctbl tbody");
   tb.innerHTML = "";
@@ -430,7 +432,9 @@ async function renderIncluded() {
       '<td data-label="Gate"><span class="pill ' + r.verdict + '">' + (r.verdict === "pass" ? "pass" : "fail") + "</span></td>";
     tb.append(tr);
   });
-  $("#inc-count").textContent = "Showing " + Math.min(INC_LIMIT, rows.length) + " of " + rows.length;
+  $("#inctbl").hidden = !rows.length;
+  $("#inc_empty").hidden = rows.length > 0;
+  $("#inc-count").textContent = rows.length ? "Showing " + Math.min(INC_LIMIT, rows.length) + " of " + rows.length : "";
   $("#inc_more").hidden = rows.length <= INC_LIMIT;
 }
 
@@ -512,8 +516,17 @@ async function loadLab() {
   $("#lab_start").value = shiftYears(end, 1);
   UNIVERSE = await api("/api/universe");
   renderSymbolChips();
-  const strats = await api("/api/strategies");
-  $("#lab_strategies").innerHTML = strats.map((s) => '<button class="chip" data-id="' + esc(s.id) + '" title="' + esc(s.description || "") + '">' + esc(s.name) + "</button>").join("");
+  STRATEGIES = await api("/api/strategies");
+  renderStrategyChips();
+}
+
+// Only the strategies that can run on the chosen market, keeping any picks that still apply.
+let STRATEGIES = [];
+function renderStrategyChips() {
+  const asset = $("#lab_asset").value;
+  const picked = new Set($$("#lab_strategies .chip.on").map((c) => c.dataset.id));
+  $("#lab_strategies").innerHTML = STRATEGIES.filter((s) => s.assetClasses.includes(asset)).map((s) =>
+    '<button class="chip' + (picked.has(s.id) ? " on" : "") + '" data-id="' + esc(s.id) + '" title="' + esc(s.description || "") + '">' + esc(s.name) + "</button>").join("");
 }
 
 function renderSymbolChips(selected) {
@@ -538,7 +551,7 @@ document.addEventListener("click", (e) => {
   const chip = e.target.closest(".multi-select .chip");
   if (chip) chip.classList.toggle("on");
 });
-$("#lab_asset").addEventListener("change", () => renderSymbolChips());
+$("#lab_asset").addEventListener("change", () => { renderSymbolChips(); renderStrategyChips(); });
 $("#lab_strat_mode").addEventListener("change", () => { $("#lab_strat_select").hidden = $("#lab_strat_mode").value !== "select"; });
 
 $("#lab_run").addEventListener("click", () => {
@@ -550,9 +563,13 @@ $("#lab_run").addEventListener("click", () => {
   const pick = $("#lab_strat_mode").value === "select";
   const strategies = pick ? $$("#lab_strategies .chip.on").map((c) => c.dataset.id) : "auto";
   if (pick && !strategies.length) { status.className = "note warn"; status.textContent = "Pick at least one strategy."; return; }
+  const start = $("#lab_start").value;
+  const end = $("#lab_end").value;
+  if (!start || !end) { status.className = "note warn"; status.textContent = "Pick a start date and an end date."; return; }
+  if (start > end) { status.className = "note warn"; status.textContent = "The end date has to be on or after the start date."; return; }
   startLab({
     assetClass: $("#lab_asset").value, symbols, strategies,
-    startISO: $("#lab_start").value + "T00:00:00.000Z", endISO: $("#lab_end").value + "T23:59:59.000Z",
+    startISO: start + "T00:00:00.000Z", endISO: end + "T23:59:59.000Z",
     interval: $("#lab_interval").value, riskProfile: $("#lab_risk").value, judgeMode: $("#lab_judge").value,
   });
 });
@@ -605,8 +622,18 @@ function revealLabResults() {
 const COLORS = ["#3aa0ff", "#22c98a", "#ffb13a", "#ff5c6c", "#7c5cff", "#36d1dc", "#ff9f43", "#b388ff", "#4dd0e1", "#f48fb1"];
 let LAB = null, LAB_SORT = { k: "ret", d: -1 }, LAB_SEL = 0, LAB_TF = "ALL";
 function allWindow(r) { return (r.report.windows || []).find((w) => w.timeframe === "ALL") || {}; }
+// Full-run figures come from what the gate judged, so the table and the gate checks
+// show the same numbers. The equity curve also marks a spread still open on the last
+// day, which can move its return a little.
+function fullRun(r) {
+  const x = r.gateInput;
+  const a = allWindow(r);
+  return x
+    ? { returnPct: x.totalReturnPct, profitFactor: x.profitFactor, maxDrawdownPct: x.maxDrawdownPct, tradeCount: x.tradeCount, sharpe: a.sharpe }
+    : { returnPct: a.returnPct, profitFactor: a.profitFactor, maxDrawdownPct: a.maxDrawdownPct, tradeCount: a.tradeCount || 0, sharpe: a.sharpe };
+}
 // The engine skips Monte-Carlo below 5 trades and reports zeros.
-function mcSkipped(r) { return (allWindow(r).tradeCount || 0) < 5; }
+function mcSkipped(r) { return (fullRun(r).tradeCount || 0) < 5; }
 
 function renderLabResults(result) {
   LAB = result;
@@ -615,7 +642,7 @@ function renderLabResults(result) {
     return;
   }
   // Rank by full-run return, and put runs that never traded last: their flat lines say nothing.
-  const score = (r) => { const a = allWindow(r); return a.tradeCount ? a.returnPct ?? -1e9 : -2e9; };
+  const score = (r) => { const f = fullRun(r); return f.tradeCount ? f.returnPct ?? -1e9 : -2e9; };
   const ranked = result.results.map((r, i) => i).sort((a, b) => score(result.results[b]) - score(result.results[a]));
   // Colours go out in rank order, so the lines shown first never share one.
   ranked.forEach((i, k) => { result.results[i]._color = COLORS[k % COLORS.length]; });
@@ -626,7 +653,7 @@ function renderLabResults(result) {
   }
   // Twenty lines on one chart is noise. Start with the best five that traded and
   // the selected run; the legend brings back any other line.
-  const top = new Set(ranked.filter((i) => allWindow(result.results[i]).tradeCount > 0).slice(0, 5));
+  const top = new Set(ranked.filter((i) => fullRun(result.results[i]).tradeCount > 0).slice(0, 5));
   result.results.forEach((r, i) => { r._vis = top.has(i) || i === LAB_SEL; });
   drawLab(true);
 }
@@ -639,7 +666,8 @@ function drawLab(animate) {
   if (a && a.source === "fallback") {
     const best = a.useStrategies && a.useStrategies[0];
     h += '<div class="card full mt result-in"><div class="hd">Gate summary</div><div>' +
-      (best ? "Best strategy that passed the gate: <b>" + esc(strategyLabel(best)) + "</b>, ranked by Sharpe times profit factor over the full run." : "Nothing passed the gate with healthy recent results, so no bot should trade this.") + "</div></div>";
+      (best ? "Best strategy that passed the gate: <b>" + esc(strategyLabel(best)) + "</b>, ranked by Sharpe times profit factor over the full run." : "Nothing passed the gate with healthy recent results, so no bot should trade this.") + "</div>" +
+      (result.request.judgeMode !== "gate" ? '<div class="note">' + (STATUS.aiProviders.length ? "The AI did not answer, so there is no AI comment." : "No AI key, so there is no AI comment.") + "</div>" : "") + "</div>";
   } else if (a) {
     h += '<div class="card full mt result-in"><div class="hd">AI comment <span class="mut small">(' + esc(a.confidence) + " confidence)</span></div><div>" + esc(a.recommendation) + "</div>" + (a.rationale ? '<div class="note">' + esc(a.rationale) + "</div>" : "") + '<div class="note">The AI only comments. The gate decides.</div></div>';
   }
@@ -648,7 +676,7 @@ function drawLab(animate) {
     ["1M", "3M", "1Y", "ALL"].map((t) => '<button class="chip' + (LAB_TF === t ? " on" : "") + '" data-tf="' + t + '">' + t + "</button>").join("") +
     '</div></div><div class="chart-box"><canvas id="lab_chart" role="img" aria-label="Equity curves for each strategy"></canvas></div><div class="legend" id="lab_legend"></div>' +
     (result.results.length > 1 ? '<div class="mut tiny">Click a name to show or hide its line. The thick line is the selected strategy.</div>' : "") + "</div>";
-  h += '<div class="card full mt result-in" style="animation-delay:80ms"><div class="hd">Strategies on ' + esc(result.results[0].symbol) + ' <span class="mut small">(click a row for detail)</span></div><div class="tbl-wrap">' + cmpTable() + "</div></div>";
+  h += '<div class="card full mt result-in" style="animation-delay:80ms"><div class="hd">Strategies on ' + esc(result.results[0].symbol) + ' <span class="mut small">(' + (result.results.length > 1 ? "pick a row for detail" : "detail below") + ')</span></div><div class="tbl-wrap">' + cmpTable() + "</div></div>";
   h += '<div id="lab_detail"></div>';
   $("#lab_results").innerHTML = h;
   drawOverlay(animate);
@@ -659,21 +687,21 @@ function drawLab(animate) {
 function cmpTable() {
   const cols = [["strat", "Strategy"], ["ret", "Return"], ["pf", "PF"], ["dd", "Max DD"], ["sharpe", "Sharpe"], ["tr", "Trades"], ["mc", "Redraws with a gain"], ["gate", "Gate"], ["verdict", "Verdict"]];
   const rows = LAB.results.map((r, i) => {
-    const a = allWindow(r);
-    return { r, i, strat: strategyLabel(r.strategy), ret: a.returnPct ?? -1e9, pf: a.profitFactor ?? -1, dd: a.maxDrawdownPct ?? 1e9, sharpe: a.sharpe ?? -1e9, tr: a.tradeCount || 0, mc: r.monteCarlo.pctAboveWater, gate: r.gateVerdict.pass ? 1 : 0, verdict: r.report.verdict };
+    const a = fullRun(r);
+    return { r, i, strat: strategyLabel(r.strategy), ret: a.returnPct ?? -1e9, pf: a.profitFactor ?? -1, dd: a.maxDrawdownPct ?? 1e9, sharpe: a.sharpe ?? -1e9, tr: a.tradeCount || 0, mc: r.monteCarlo.pctAboveWater, gate: r.gateVerdict.pass ? 1 : 0, verdict: VERDICT[r.report.verdict] || r.report.verdict };
   });
   rows.sort((a, b) => (LAB_SORT.k === "strat" || LAB_SORT.k === "verdict" ? LAB_SORT.d * String(a[LAB_SORT.k]).localeCompare(String(b[LAB_SORT.k])) : LAB_SORT.d * ((a[LAB_SORT.k] || 0) - (b[LAB_SORT.k] || 0))));
-  let h = '<table><thead><tr>' + cols.map(([k, label]) => '<th><button class="linkish th-sort" data-sort="' + k + '">' + label + (LAB_SORT.k === k ? (LAB_SORT.d < 0 ? " ↓" : " ↑") : "") + "</button></th>").join("") + "</tr></thead><tbody>";
+  let h = '<table class="cmp"><thead><tr>' + cols.map(([k, label]) => '<th><button class="linkish th-sort" data-sort="' + k + '">' + label + (LAB_SORT.k === k ? (LAB_SORT.d < 0 ? " ↓" : " ↑") : "") + "</button></th>").join("") + "</tr></thead><tbody>";
   rows.forEach((row, n) => {
     const r = row.r;
-    const a = allWindow(r);
+    const a = fullRun(r);
     const win = LAB.winner && r.symbol === LAB.winner.symbol && r.strategy === LAB.winner.strategy;
-    h += '<tr class="clickable' + (row.i === LAB_SEL ? " sel" : "") + '" data-i="' + row.i + '" style="animation:rise .3s var(--ease-out) both;animation-delay:' + Math.min(n, 12) * 30 + 'ms">' +
+    h += '<tr class="clickable' + (row.i === LAB_SEL ? " sel" : "") + '" data-i="' + row.i + '" tabindex="0" style="animation:rise .3s var(--ease-out) both;animation-delay:' + Math.min(n, 12) * 30 + 'ms">' +
       '<td><span class="swatch" style="background:' + r._color + '"></span>' + esc(strategyLabel(r.strategy)) + (win ? ' <span class="pill strong">best</span>' : "") + (r.error ? ' <span class="bad">(error)</span>' : "") + "</td>" +
       '<td class="' + signClass(a.returnPct) + '">' + pct(a.returnPct) + "</td><td>" + num(a.profitFactor) + "</td><td>" + pct(a.maxDrawdownPct) + "</td><td>" + num(a.sharpe) + "</td><td>" + (a.tradeCount || 0) + "</td>" +
       "<td>" + (mcSkipped(r) ? "–" : pct(r.monteCarlo.pctAboveWater, 0)) + "</td>" +
       '<td><span class="pill ' + (r.gateVerdict.pass ? "pass" : "fail") + '">' + (r.gateVerdict.pass ? "pass" : "fail") + "</span></td>" +
-      '<td><span class="pill ' + esc(r.report.verdict) + '">' + esc(r.report.verdict) + "</span></td></tr>";
+      '<td><span class="pill ' + esc(r.report.verdict) + '">' + esc(row.verdict) + "</span></td></tr>";
   });
   return h + "</tbody></table>";
 }
@@ -712,20 +740,25 @@ function renderDetail() {
   const r = LAB.results[LAB_SEL];
   const el = $("#lab_detail");
   if (!r || !el) return;
-  let h = '<div class="card full mt result-in" style="border-color:' + r._color + '66"><div class="hd"><span class="swatch" style="background:' + r._color + '"></span>' + esc(strategyLabel(r.strategy)) + " on " + esc(r.symbol) + ' <span class="pill ' + esc(r.report.verdict) + ' verdict-pop">' + esc(r.report.verdict) + "</span></div>";
+  let h = '<div class="card full mt result-in" style="border-color:' + r._color + '66"><div class="hd"><span class="swatch" style="background:' + r._color + '"></span>' + esc(strategyLabel(r.strategy)) + " on " + esc(r.symbol) + ' <span class="pill ' + esc(r.report.verdict) + ' verdict-pop">' + esc(VERDICT[r.report.verdict] || r.report.verdict) + "</span></div>";
   if (r.error) { el.innerHTML = h + '<div class="note bad">' + esc(r.error) + "</div></div>"; return; }
   h += '<div class="checks">' + labChecks(r).map(([name, value, need, pass], i) =>
     '<div class="check ' + (pass ? "pass" : "fail") + '" style="animation-delay:' + i * 80 + 'ms"><span class="mark">' + svgMark(pass) + "</span>" +
     "<div><div>" + esc(name) + '</div><div class="need">Needs ' + esc(need) + '</div></div><div class="val">' + esc(value) + "</div></div>").join("") + "</div>";
-  h += '<div class="k mt">By window <span class="q" tabindex="0" title="The same backtest cut into windows that end on the last day. Shows whether the strategy still works recently.">?</span></div>';
+  // The full run is the gate check above. Windows as long as the run would only repeat it.
+  const runStart = String(allWindow(r).fromDate || "").slice(0, 10);
+  const recent = r.report.windows.filter((w) => w.timeframe !== "ALL" && String(w.fromDate).slice(0, 10) > runStart);
+  if (recent.length) {
+  h += '<div class="k mt">Recent windows <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="The same backtest cut into windows that end on its last day. Shows whether the strategy still works lately.">?</span></div>';
   h += '<div class="tbl-wrap"><table class="tf-table"><thead><tr><th>Window</th><th>Return</th><th>Trades</th><th>Win rate</th><th>PF</th><th>Max DD</th><th>Sharpe</th><th>Check</th></tr></thead><tbody>';
-  r.report.windows.forEach((w) => {
+  recent.forEach((w) => {
     const traded = w.tradeCount > 0;
     h += '<tr class="' + (w.pass ? "pass" : "fail") + '"><td>' + esc(w.timeframe) + '</td><td class="' + signClass(w.returnPct) + '">' + pct(w.returnPct) + "</td><td>" + w.tradeCount + "</td><td>" + (traded ? pct(w.winRatePct) : "–") + "</td><td>" + (traded ? num(w.profitFactor) : "–") + "</td><td>" + pct(w.maxDrawdownPct) + "</td><td>" + (traded ? num(w.sharpe) : "–") + "</td>" +
       '<td class="why">' + (w.pass ? '<span class="good">passes</span>' : esc(w.reasons.map(plainReason).join(", "))) + "</td></tr>";
   });
   h += "</tbody></table></div>";
   h += '<div class="note">Windows of a week or a month only need no loss and a drawdown within the limit. Three months also needs a profit factor of 1.0 once there are 5 trades. A year or more uses the full gate.</div>';
+  }
   const mc = r.monteCarlo;
   h += '<div class="note">' + (mcSkipped(r)
     ? "Monte-Carlo needs at least 5 trades, so it was skipped for this run."
@@ -752,8 +785,22 @@ $("#lab_results").addEventListener("click", (e) => {
   const leg = e.target.closest("[data-leg]");
   if (leg) { const r = LAB.results[Number(leg.dataset.leg)]; r._vis = !r._vis; drawOverlay(false); renderLegend(); return; }
   const tr = e.target.closest("tr[data-i]");
-  if (tr) { LAB_SEL = Number(tr.dataset.i); LAB.results[LAB_SEL]._vis = true; $$("#lab_results tr[data-i]").forEach((x) => x.classList.toggle("sel", x === tr)); drawOverlay(false); renderLegend(); renderDetail(); }
+  if (tr) selectLabRow(tr);
 });
+$("#lab_results").addEventListener("keydown", (e) => {
+  const tr = e.target.closest("tr[data-i]");
+  if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectLabRow(tr); }
+});
+
+function selectLabRow(tr) {
+  LAB_SEL = Number(tr.dataset.i);
+  LAB.results[LAB_SEL]._vis = true;
+  $$("#lab_results tr[data-i]").forEach((x) => x.classList.toggle("sel", x === tr));
+  drawOverlay(false);
+  renderLegend();
+  renderDetail();
+  $("#lab_detail").scrollIntoView({ block: "nearest", behavior: REDUCED.matches ? "auto" : "smooth" });
+}
 
 function drawOverlay(animate) {
   const cv = $("#lab_chart");
