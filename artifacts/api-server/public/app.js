@@ -410,11 +410,13 @@ function incFiltered(inc) {
     .sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === "pass" ? -1 : 1) || checksPassed(b) - checksPassed(a) || a.symbol.localeCompare(b.symbol));
 }
 
+const CHECKS_HELP = "Trades, profit factor, average result per trade, max drawdown and total return, in that order. A run passes the gate only when all five pass.";
+
 function checkMarks(r) {
   const n = checksPassed(r);
   return '<span><span class="marks" role="img" aria-label="' + n + " of " + INC_CHECKS.length + ' checks passed">' +
     INC_CHECKS.map(([k, name]) => '<span class="m ' + (r.checks[k].pass ? "pass" : "fail") + '" title="' + esc(name) + (r.checks[k].pass ? ": pass" : ": fail") + '">' + svgMark(r.checks[k].pass) + "</span>").join("") +
-    '</span> <span class="sub" aria-hidden="true">' + n + "/" + INC_CHECKS.length + "</span></span>";
+    '</span> <span class="sub" aria-hidden="true">' + n + "/" + INC_CHECKS.length + '</span> <span class="q card-only" tabindex="0" role="button" aria-label="Help" data-tip="' + esc(CHECKS_HELP) + '">?</span></span>';
 }
 
 async function renderIncluded() {
@@ -451,8 +453,8 @@ async function renderIncluded() {
   $("#inc_more").hidden = rows.length <= INC_LIMIT;
 }
 
-$("#inctbl tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) selectIncluded(tr.dataset.id); });
-$("#inctbl tbody").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectIncluded(tr.dataset.id); } });
+$("#inctbl tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest(".q")) selectIncluded(tr.dataset.id); });
+$("#inctbl tbody").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest(".q") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectIncluded(tr.dataset.id); } });
 $("#inc_more").addEventListener("click", () => { INC_LIMIT += 25; renderIncluded(); });
 ["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 10; renderIncluded(); }));
 
@@ -509,7 +511,9 @@ function rerunIncluded(run) {
     judgeMode: "gate",
   };
   $("#lab_asset").value = req.assetClass;
-  renderStrategyChips();
+  $("#lab_strat_mode").value = "select";
+  $("#lab_strat_select").hidden = false;
+  renderStrategyChips([run.strategy]);
   $("#lab_interval").value = req.interval;
   $("#lab_risk").value = req.riskProfile;
   $("#lab_start").value = req.startISO.slice(0, 10);
@@ -538,9 +542,9 @@ async function loadLab() {
 
 // Only the strategies that can run on the chosen market, keeping any picks that still apply.
 let STRATEGIES = [];
-function renderStrategyChips() {
+function renderStrategyChips(only) {
   const asset = $("#lab_asset").value;
-  const picked = new Set($$("#lab_strategies .chip.on").map((c) => c.dataset.id));
+  const picked = new Set(only || $$("#lab_strategies .chip.on").map((c) => c.dataset.id));
   $("#lab_strategies").innerHTML = STRATEGIES.filter((s) => s.assetClasses.includes(asset)).map((s) =>
     '<button class="chip' + (picked.has(s.id) ? " on" : "") + '" data-id="' + esc(s.id) + '" title="' + esc(s.description || "") + '">' + esc(s.name) + "</button>").join("");
 }

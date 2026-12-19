@@ -49,6 +49,7 @@ h1{font-size:20px;margin:0;letter-spacing:.2px;display:flex;align-items:center;g
 .good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
 .small{font-size:12px}.tiny{font-size:11px;margin-top:6px}
 .tip{position:absolute;z-index:50;max-width:min(280px,calc(100vw - 16px));padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 8px 24px #0008;font-size:12px;line-height:1.45;color:var(--fg);text-transform:none;letter-spacing:normal;pointer-events:none;animation:rise .15s var(--ease-out) both}
+.card-only{display:none}
 .q{cursor:help;color:var(--accent);font-size:10px;vertical-align:super;margin-left:2px;border:1px solid #3aa0ff66;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
 .hd{font-size:15px;font-weight:700;margin:0 0 4px}
 code{background:var(--bg2);border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:12px}
@@ -243,6 +244,8 @@ tr.flash{background:#3aa0ff26}
   table.stack.inc-table td[data-label="Gate"]::before,table.stack.inc-table td.strat::before{content:none}
   table.stack.inc-table td[data-label="Period"]{grid-column:span 2}
   table.stack.inc-table td[data-label="Checks"]{grid-column:span 3}
+  table.stack.inc-table td[data-label="Trades"]{align-items:flex-end}
+  table.stack.inc-table .card-only{display:inline-flex}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
