@@ -61,7 +61,7 @@ Copy `.env.example` to `.env`, fill in what you have and restart.
 
 - Alpaca paper keys (`APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`) switch the bots from the simulator to your own paper account. Paper keys start with PK. At startup the engine refuses a live key, a live base URL or half a key pair, and no setting turns live trading on. The engine reads broker keys from `.env` only, and the Settings tab will not accept them.
 - An Alpha Vantage key (`ALPHA_VANTAGE_API_KEY`) lets the Lab test real symbols. Historical option chains need a paid plan.
-- An AI key for Anthropic, OpenAI, Gemini, OpenRouter, DeepSeek, MiMo or a local OpenAI-compatible server gives the Chat tab real answers. In the Lab, set Judge to "Gate, plus an AI comment" and the first provider you set up adds a short comment to the results. Add keys in Settings or in `.env`.
+- An AI key for Anthropic, OpenAI, Gemini, OpenRouter, DeepSeek, MiMo or a local OpenAI-compatible server gives the Chat tab real answers. In the Lab, set Judge to "Gate, plus an AI comment" and the first provider you set up adds a short comment to the results. Add keys in Settings or in `.env`, using the variable names from `.env.example` (Gemini's is `GOOGLE_API_KEY`).
 
 The AI answers questions in Chat and comments on Lab results. It cannot place, change or cancel orders, and bots follow the gate and the sizing rules above without asking it.
 
