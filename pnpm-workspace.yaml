@@ -9,8 +9,9 @@ catalog:
 
 minimumReleaseAge: 1440
 
-# Packages allowed to run install scripts. The two set to false only ship
-# optional setup scripts the app does not need.
+# Packages allowed to run install scripts. The app has always run without the
+# scripts of the two set to false, and listing them stops the ignored-scripts
+# notice on a fresh install.
 allowBuilds:
   '@swc/core': true
   esbuild: true
