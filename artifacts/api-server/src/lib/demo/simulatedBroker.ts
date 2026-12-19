@@ -6,6 +6,7 @@ import { parseOccSymbol } from "../optionsSymbol.js";
 import type { AlpacaAccount, AlpacaOrder, AlpacaPosition, MultiLegOrderBody, OptionSnapshot } from "../alpaca.js";
 import type { Broker } from "../engine/broker.js";
 import { quoteOccSymbol, syntheticPutChain } from "./syntheticMarket.js";
+import { isUsTradingDay } from "./marketCalendar.js";
 
 export type SimState = {
   date: string; // simulated trading day, YYYY-MM-DD
@@ -28,9 +29,10 @@ export function newSimState(date: string): SimState {
   return { date, cash: SIM_STARTING_CASH, positions: {}, orders: {}, nextOrder: 1 };
 }
 
-export function nextWeekday(date: string): string {
+/** The next day the US market is open: no weekends, no market holidays. */
+export function nextTradingDay(date: string): string {
   let ms = Date.parse(`${date}T00:00:00Z`);
-  do ms += 86_400_000; while ([0, 6].includes(new Date(ms).getUTCDay()));
+  do ms += 86_400_000; while (!isUsTradingDay(new Date(ms).toISOString().slice(0, 10)));
   return new Date(ms).toISOString().slice(0, 10);
 }
 
@@ -65,7 +67,7 @@ export function simulatedBroker(initial: SimState, save: (s: SimState) => void =
     state: () => structuredClone(s),
 
     advanceDay() {
-      s.date = nextWeekday(s.date);
+      s.date = nextTradingDay(s.date);
       settleExpired();
       commit();
       return s.date;

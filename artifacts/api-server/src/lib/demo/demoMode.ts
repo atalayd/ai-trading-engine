@@ -3,7 +3,7 @@
 import type { Store, BotRow } from "../storage/sqliteStore.js";
 import type { LabRequest } from "../engine/backtest/lab.js";
 import { runAllBots } from "../engine/botsEngine.js";
-import { newSimState, nextWeekday, simulatedBroker, type SimState, type SimulatedBroker } from "./simulatedBroker.js";
+import { newSimState, nextTradingDay, simulatedBroker, type SimState, type SimulatedBroker } from "./simulatedBroker.js";
 import {
   SYNTHETIC_COIN,
   SYNTHETIC_STOCK,
@@ -13,18 +13,18 @@ import {
   syntheticTradingDays,
   type SyntheticInterval,
 } from "./syntheticMarket.js";
+import { isUsTradingDay } from "./marketCalendar.js";
 
 const SIM_KEY = "demo.sim";
 const SEEDED_KEY = "demo.seeded";
 /** Trading days the example bots have already run when the demo first opens. */
 export const DEMO_REPLAY_DAYS = 80;
 
-function weekdaysBefore(date: string, count: number): string {
+function tradingDaysBefore(date: string, count: number): string {
   let ms = Date.parse(`${date}T00:00:00Z`);
   for (let n = 0; n < count; ) {
     ms -= 86_400_000;
-    const dow = new Date(ms).getUTCDay();
-    if (dow !== 0 && dow !== 6) n++;
+    if (isUsTradingDay(new Date(ms).toISOString().slice(0, 10))) n++;
   }
   return new Date(ms).toISOString().slice(0, 10);
 }
@@ -35,7 +35,7 @@ export function loadSimulatedBroker(store: Store, today: Date = new Date()): Sim
   // Start far enough back that the replay ends before today.
   const state: SimState = saved
     ? (JSON.parse(saved) as SimState)
-    : newSimState(weekdaysBefore(today.toISOString().slice(0, 10), DEMO_REPLAY_DAYS + 20));
+    : newSimState(tradingDaysBefore(today.toISOString().slice(0, 10), DEMO_REPLAY_DAYS + 20));
   if (!saved) store.setMeta(SIM_KEY, JSON.stringify(state));
   return simulatedBroker(state, (s) => store.setMeta(SIM_KEY, JSON.stringify(s)));
 }
@@ -54,19 +54,30 @@ export async function seedDemoIfEmpty(store: Store, broker: SimulatedBroker): Pr
   if (store.getMeta(SEEDED_KEY)) return false;
   const createdAt = broker.now().toISOString();
   for (const bot of DEMO_BOTS) store.upsertBot({ ...bot, createdAt });
-  for (let day = 0; day < DEMO_REPLAY_DAYS; day++) {
-    await runAllBots(broker, store);
-    broker.advanceDay();
-  }
+  for (let day = 0; day < DEMO_REPLAY_DAYS; day++) await runSimulatedDay(store, broker);
   store.setMeta(SEEDED_KEY, new Date().toISOString());
   return true;
 }
 
-/** One simulated trading day: every running bot gets a cycle, then the clock moves on. */
+/**
+ * Store the account value after the day's trades. Each bot cycle records equity
+ * before it trades, so without this the last bot's trade of the day would only
+ * show up in the next day's point.
+ */
+export async function recordSimEquity(store: Store, broker: SimulatedBroker): Promise<void> {
+  const account = await broker.getAccount();
+  store.appendEquity({ t: broker.now().toISOString(), equity: Number(account.equity), cash: Number(account.cash) });
+}
+
+/**
+ * One simulated trading day: the clock moves to the next trading day, every
+ * running bot gets a cycle, and the closing account value is stored. The
+ * simulated date is always the last day that was played.
+ */
 export async function runSimulatedDay(store: Store, broker: SimulatedBroker): Promise<{ date: string; results: Awaited<ReturnType<typeof runAllBots>> }> {
-  const date = broker.state().date;
+  const date = broker.advanceDay();
   const results = await runAllBots(broker, store);
-  broker.advanceDay();
+  await recordSimEquity(store, broker);
   return { date, results };
 }
 
@@ -112,4 +123,4 @@ export function prepareSyntheticData(store: Store, req: LabRequest): void {
   }
 }
 
-export { nextWeekday, isSyntheticSymbol };
+export { nextTradingDay, isSyntheticSymbol };

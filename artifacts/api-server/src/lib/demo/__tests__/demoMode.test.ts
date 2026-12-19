@@ -28,14 +28,18 @@ describe("demo mode", () => {
     expect(again.state().date).toBe(day);
   });
 
-  it("runs one simulated day per call", async () => {
+  it("plays one new trading day per call and stores its closing value", async () => {
     const store = new Store(":memory:");
     const sim = loadSimulatedBroker(store, new Date("2026-03-02T15:00:00Z"));
     await seedDemoIfEmpty(store, sim);
     const before = sim.state().date;
+    expect(store.getEquityCurve().at(-1)!.t.slice(0, 10)).toBe(before);
     const r = await runSimulatedDay(store, sim);
-    expect(r.date).toBe(before);
-    expect(sim.state().date > before).toBe(true);
+    expect(r.date > before).toBe(true);
+    expect(sim.state().date).toBe(r.date);
+    const last = store.getEquityCurve().at(-1)!;
+    expect(last.t.slice(0, 10)).toBe(r.date);
+    expect(last.equity).toBe(Number((await sim.getAccount()).equity));
   });
 
   it("only prepares data for the synthetic symbols", () => {

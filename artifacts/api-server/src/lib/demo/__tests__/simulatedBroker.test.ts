@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { newSimState, nextWeekday, simulatedBroker, SIM_STARTING_CASH } from "../simulatedBroker";
+import { newSimState, nextTradingDay, simulatedBroker, SIM_STARTING_CASH } from "../simulatedBroker";
 import { quoteOccSymbol, syntheticPutChain } from "../syntheticMarket";
 
 const DAY = "2025-03-03";
@@ -12,9 +12,11 @@ function spreadOnDay(date: string): { short: string; long: string } {
 }
 
 describe("simulated broker", () => {
-  it("skips weekends when the clock moves", () => {
-    expect(nextWeekday("2025-03-07")).toBe("2025-03-10");
-    expect(nextWeekday("2025-03-03")).toBe("2025-03-04");
+  it("skips weekends and market holidays when the clock moves", () => {
+    expect(nextTradingDay("2025-03-07")).toBe("2025-03-10");
+    expect(nextTradingDay("2025-03-03")).toBe("2025-03-04");
+    expect(nextTradingDay("2026-11-25")).toBe("2026-11-27"); // Thanksgiving
+    expect(nextTradingDay("2026-12-24")).toBe("2026-12-28"); // Christmas, then the weekend
   });
 
   it("fills a credit spread at the bid and ask and books the cash", async () => {
