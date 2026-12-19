@@ -1,6 +1,6 @@
 # AI Trading Engine
 
-A dashboard that runs on your own computer. You use it to backtest trading strategies and to run bots on an Alpaca paper account. A bot can only trade a strategy that passed a fixed set of backtest checks, and the engine refuses to connect to a live account.
+A dashboard that runs on your own computer, where you backtest trading strategies and run bots on an Alpaca paper account. A bot can only trade a strategy that passed a fixed set of backtest checks, and the engine refuses to connect to a live account.
 
 ![Overview tab in demo mode with the equity curve of a simulated account](docs/overview.png)
 
