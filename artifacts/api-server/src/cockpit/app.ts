@@ -329,7 +329,8 @@ export function createCockpitApp(ctx: CockpitContext): Express {
       res.status(400).json({ error: "Choose a market, valid symbols, strategies and a valid date range." });
       return;
     }
-    const labReq: LabRequest = parsed.data;
+    // The AI comment uses the first provider that is set up, in the same order as the chat list.
+    const labReq: LabRequest = { ...parsed.data, aiProvider: parsed.data.judgeMode === "gate" ? undefined : AI_PROVIDERS.find(aiReady) };
     const problem = checkLabSymbols(labReq.symbols);
     if (problem) { res.status(400).json({ error: problem }); return; }
     const synthetic = labReq.symbols.every(isSyntheticSymbol);

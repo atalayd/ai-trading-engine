@@ -11,7 +11,7 @@ vi.mock("../../../data/alphaVantage.js", () => ({
   getCryptoIntraday: vi.fn(async () => []),
   getHistoricalOptions: vi.fn(async () => []),
 }));
-vi.mock("../../ai/localLlm.js", () => ({ askMimo: vi.fn() }));
+vi.mock("../../ai/localLlm.js", () => ({ askAi: vi.fn() }));
 
 function makeStore(): Store {
   return new Store(":memory:");

@@ -22,6 +22,7 @@ import { getDailyAdjusted, getIntraday, getCryptoIntraday, getHistoricalOptions,
 import { runVolPremiumBacktest } from "./volPremiumBacktest.js";
 import type { ChainContract } from "../strategies/volPremium.js";
 import { judgeStrategies, deterministicSuggestion, type AiSuggestion, type JudgeInput } from "../ai/strategyJudge.js";
+import type { AiProvider } from "../../llm.js";
 
 export type { AssetClass };
 
@@ -35,6 +36,8 @@ export interface LabRequest {
   extendedHours?: boolean;
   riskProfile: "aggressive" | "conservative";
   judgeMode: "gate" | "ai" | "both";
+  /** The provider for the AI comment. Without one the Lab gives the gate summary only. */
+  aiProvider?: AiProvider;
 }
 
 export interface StrategyResult {
@@ -227,7 +230,7 @@ export async function runLab(
   }
 
   // Recommendation of which strategy/combo to trade. Always produced: deterministic
-  // (free) in "gate" mode; MiMo-powered in "ai"/"both" (which itself falls back to the
+  // (free) in "gate" mode or with no AI provider; AI-written in "ai"/"both" (which falls back to the
   // deterministic pick on error). Advisory only — the gate/winner decide tradeability.
   let aiSuggestion: AiSuggestion | undefined;
   if (results.length > 0) {
@@ -242,9 +245,9 @@ export async function runLab(
       monteCarloAboveWaterPct: r.monteCarlo.pctAboveWater,
     }));
     const label = req.symbols.join(", ");
-    if (req.judgeMode === "ai" || req.judgeMode === "both") {
+    if ((req.judgeMode === "ai" || req.judgeMode === "both") && req.aiProvider) {
       try {
-        aiSuggestion = await judgeStrategies(label, judgeInputs);
+        aiSuggestion = await judgeStrategies(label, judgeInputs, req.aiProvider);
       } catch (err) {
         warnings.push(`AI judge unavailable: ${err instanceof Error ? err.message : String(err)}`);
         aiSuggestion = deterministicSuggestion(label, judgeInputs);

@@ -11,7 +11,7 @@ import { seedPicks } from "../seedPicks.js";
 vi.mock("../../lib/data/alphaVantage.js", () => ({
   getDailyAdjusted: vi.fn(), getIntraday: vi.fn(), getCryptoIntraday: vi.fn(), getHistoricalOptions: vi.fn(),
 }));
-vi.mock("../../lib/engine/ai/localLlm.js", () => ({ askMimo: vi.fn() }));
+vi.mock("../../lib/engine/ai/localLlm.js", () => ({ askAi: vi.fn() }));
 vi.mock("../../lib/engine/backtest/volPremiumBacktest.js", () => ({ runVolPremiumBacktest: vi.fn() }));
 
 const dates = Array.from({ length: 60 }, (_, i) =>

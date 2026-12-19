@@ -2,16 +2,17 @@
 // recommendation ("trade SPY with vol-premium; here's why"). ADVISORY ONLY: the
 // promotion gate decides tradeability; this just helps the human pick WHICH passing
 // strategy/combo to run. Sends compact metrics (never raw bars). Degrades gracefully:
-// if MiMo is unavailable or returns junk, falls back to the deterministic winner.
+// if the AI provider is unavailable or returns junk, falls back to the deterministic winner.
 import { z } from "zod";
-import { askMimo } from "./localLlm.js";
+import { askAi } from "./localLlm.js";
+import type { AiProvider } from "../../llm.js";
 
 export interface AiSuggestion {
   recommendation: string; // one human sentence
   useStrategies: string[]; // strategy ids the AI suggests trading (may be empty)
   confidence: "low" | "medium" | "high";
   rationale: string;
-  source: "ai" | "fallback"; // did MiMo answer, or did we fall back to the gate?
+  source: "ai" | "fallback"; // did the AI answer, or did we fall back to the gate?
 }
 
 /** Minimal shape the judge needs from a Lab StrategyResult (avoids a circular import). */
@@ -64,10 +65,10 @@ export function deterministicSuggestion(symbol: string, inputs: JudgeInput[]): A
 }
 
 /**
- * Ask MiMo to recommend which strategy/combo to run on `symbol`, given the metrics.
+ * Ask an AI provider to recommend which strategy/combo to run on `symbol`, given the metrics.
  * Always returns a suggestion (AI if it answers cleanly, else the deterministic fallback).
  */
-export async function judgeStrategies(symbol: string, inputs: JudgeInput[]): Promise<AiSuggestion> {
+export async function judgeStrategies(symbol: string, inputs: JudgeInput[], provider: AiProvider): Promise<AiSuggestion> {
   if (inputs.length === 0) {
     return { recommendation: `No backtest results for ${symbol}.`, useStrategies: [], confidence: "high", rationale: "Nothing to judge.", source: "fallback" };
   }
@@ -101,9 +102,9 @@ export async function judgeStrategies(symbol: string, inputs: JudgeInput[]): Pro
   const user = `Asset: ${symbol}\nStrategies (metrics):\n${JSON.stringify(summary, null, 2)}`;
 
   try {
-    // MiMo v2.5-pro is a REASONING model — hidden reasoning tokens eat the budget, so
-    // give it enough room to emit the JSON after thinking (600 truncates it).
-    const res = await askMimo(system, user, { maxTokens: 1500 });
+    // Reasoning models spend hidden tokens first, so leave room for the JSON
+    // after thinking (600 truncates it).
+    const res = await askAi(system, user, { provider, maxTokens: 1500 });
     const parsed = SuggestionSchema.parse(res.parsed);
     // Keep only strategy ids that actually exist in the inputs.
     const valid = new Set(inputs.map((i) => i.strategy));

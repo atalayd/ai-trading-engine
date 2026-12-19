@@ -173,7 +173,7 @@ describe("cockpit in demo mode", () => {
     const real = await call("/api/backtest", { method: "POST", body: { assetClass: "option", symbols: ["SPY"], strategies: ["vol_premium"], startISO: "2025-06-01T00:00:00.000Z", endISO: "2026-02-27T23:59:59.000Z", interval: "1day" } });
     expect(real.status).toBe(400);
 
-    const started = await call("/api/backtest", { method: "POST", body: { assetClass: "option", symbols: ["DEMO"], strategies: ["vol_premium"], startISO: "2025-06-01T00:00:00.000Z", endISO: "2026-02-27T23:59:59.000Z", interval: "1day" } });
+    const started = await call("/api/backtest", { method: "POST", body: { assetClass: "option", symbols: ["DEMO"], strategies: ["vol_premium"], startISO: "2025-06-01T00:00:00.000Z", endISO: "2026-02-27T23:59:59.000Z", interval: "1day", judgeMode: "both" } });
     expect(started.status).toBe(200);
     expect(started.body["synthetic"]).toBe(true);
 
@@ -183,7 +183,10 @@ describe("cockpit in demo mode", () => {
       job = (await call(`/api/backtest/${String(started.body["jobId"])}`)).body;
     }
     expect(job["state"]).toBe("done");
-    const result = job["result"] as { synthetic: boolean; gate: { minTrades: number }; results: { symbol: string; strategy: string }[] };
+    const result = job["result"] as { synthetic: boolean; gate: { minTrades: number }; results: { symbol: string; strategy: string }[]; aiSuggestion: { source: string }; warnings: string[] };
+    // No AI key: the gate summary stands in for the AI comment, and no AI call is tried.
+    expect(result.aiSuggestion.source).toBe("fallback");
+    expect(result.warnings.join(" ")).not.toMatch(/AI judge/);
     expect(result.synthetic).toBe(true);
     expect(result.gate.minTrades).toBe(30);
     expect(result.results).toEqual([expect.objectContaining({ symbol: "DEMO", strategy: "vol_premium", gateInput: expect.objectContaining({ tradeCount: expect.any(Number) }) })]);
