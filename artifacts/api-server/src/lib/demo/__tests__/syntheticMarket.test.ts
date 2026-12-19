@@ -8,6 +8,9 @@ import {
   syntheticPutChain,
   syntheticTradingDays,
 } from "../syntheticMarket";
+import { runBarStrategyBacktest } from "../../engine/backtest/barStrategyBacktest";
+import { cryptoBreakout } from "../../engine/strategies/cryptoBreakout";
+import { CONSERVATIVE_LIMITS } from "../../engine/riskEngine";
 
 describe("synthetic market", () => {
   it("only knows its two made-up symbols", () => {
@@ -72,5 +75,10 @@ describe("synthetic market", () => {
       expect(quoteOccSymbol(c.symbol, "2025-03-03").bid).toBe(c.bid);
     }
     expect(syntheticPutChain("DEMO/USD", "2025-03-03")).toEqual([]);
+  });
+  it("gives the coin enough volume surges for the breakout strategy to trade through a year", () => {
+    const bars = syntheticBars("DEMO/USD", "15min", "2025-11-20", "2026-11-20");
+    const result = runBarStrategyBacktest({ bars, strategy: cryptoBreakout(), riskLimits: CONSERVATIVE_LIMITS, startingEquity: 10000, assetClass: "crypto" });
+    expect(result.tradeCount).toBeGreaterThanOrEqual(10);
   });
 });

@@ -154,13 +154,15 @@ function fiveMinuteBars(symbol: string, day: DayPath): Bar[] {
     const minute = firstMinute + k * 5;
     // A U-shaped volume profile for the stock, flatter for the coin.
     const edge = p.roundTheClock ? 1 : 1 + 2.5 * Math.abs(k / steps - 0.5) ** 2 * 4;
+    // Coin volume rises with the size of the move, so breakouts come with a volume surge as they do in real markets.
+    const surge = p.roundTheClock ? 1 + 0.6 * Math.max(0, Math.abs(Math.log(c / o)) / stepVol - 1) : 1;
     bars.push({
       t: `${day.date} ${pad(Math.floor(minute / 60))}:${pad(minute % 60)}:00`,
       o: round4(o),
       h: round4(Math.max(o, c) * (1 + wick)),
       l: round4(Math.min(o, c) * (1 - wick)),
       c: round4(c),
-      v: Math.round((p.roundTheClock ? 40 : 9_000) * edge * (0.6 + rand())),
+      v: Math.round((p.roundTheClock ? 40 : 9_000) * edge * surge * (0.6 + rand())),
     });
   }
   return bars;
