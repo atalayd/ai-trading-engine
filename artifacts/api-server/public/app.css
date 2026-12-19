@@ -6,6 +6,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{scrollbar-gutter:stable}
 body{font:14px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#16224033,transparent),var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
 .wrap{max-width:1200px;margin:0 auto;padding:22px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -72,7 +73,7 @@ tr.sel{background:#3aa0ff14}
 .note:empty{display:none}
 .note.warn{border-left-color:var(--warn);color:var(--warn)}
 .note.bad{border-left-color:var(--bad);color:var(--bad)}
-.disclaimer{color:var(--mut);font-size:12px;margin:16px 2px 0}
+.disclaimer{color:var(--mut);font-size:12px;margin:18px 2px 0}
 .meter{height:12px;border-radius:7px;background:var(--bg2);border:1px solid var(--bd);overflow:hidden;margin-top:8px}
 .meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--good),var(--warn) 70%,var(--bad));transition:width .6s var(--ease-out)}
 label{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}
@@ -140,6 +141,10 @@ canvas{width:100%;height:220px;display:block}
 .tf-table td,.tf-table th{padding:5px 6px}
 .tf-table tr.pass td:first-child{box-shadow:inset 3px 0 var(--good)}
 .tf-table tr.fail td:first-child{box-shadow:inset 3px 0 var(--bad)}
+.tf-table td.why{color:var(--mut);white-space:nowrap}
+.linkish.th-sort{color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;margin:0}
+.linkish.th-sort:hover{color:var(--fg);text-decoration:none}
+#lab_status{scroll-margin-top:12px}
 .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px}
 .legend button{background:none;border:0;color:var(--fg);padding:0;font-weight:500;font-size:12px}
@@ -165,6 +170,7 @@ tr.flash{background:#3aa0ff26}
 .chat-input{display:flex;gap:8px;margin-top:8px}
 
 .guide p{max-width:780px;color:#cfdbec}
+.guide .verdicts{margin-bottom:22px}
 
 /* toasts and modal */
 .toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:30;max-width:min(380px,calc(100vw - 32px))}
@@ -178,6 +184,13 @@ tr.flash{background:#3aa0ff26}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .modal-ok-danger{background:var(--bad);color:#fff}
 
+@media (min-width:761px){
+  /* Fixed columns, so a longer label after arming wraps instead of moving the table. */
+  #bottbl{table-layout:fixed}
+  #bottbl th:nth-child(2){width:104px}#bottbl th:nth-child(3){width:56px}#bottbl th:nth-child(4){width:80px}
+  #bottbl th:nth-child(5){width:104px}#bottbl th:nth-child(6){width:268px}
+  #bottbl .botname{white-space:normal;overflow-wrap:anywhere}
+}
 @media (max-width:760px){
   .wrap{padding:14px}
   .tabs{flex-wrap:wrap;overflow:visible}
@@ -193,6 +206,8 @@ tr.flash{background:#3aa0ff26}
   .row.between>.filters{width:100%}
   .filters select{flex:1}
   canvas{height:180px}
+  .tf-table th:nth-child(4),.tf-table td:nth-child(4),.tf-table th:nth-child(7),.tf-table td:nth-child(7){display:none}
+  .tf-table td.why{white-space:normal;min-width:90px}
   table.stack thead{display:none}
   table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
   table.stack tr{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:8px 0}
@@ -203,6 +218,15 @@ tr.flash{background:#3aa0ff26}
   table.stack td:empty{display:none}
   .actions{justify-content:flex-start;padding-top:6px}
   .linkish{margin-left:0}
+  /* Included results as short cards: symbol and verdict on top, then the numbers in a grid. */
+  table.stack.inc-table tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;padding:10px 12px}
+  table.stack.inc-table td{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;padding:0;text-align:left}
+  table.stack.inc-table td::before{font-size:10px}
+  table.stack.inc-table td.first{grid-column:1 / 4;grid-row:1;flex-direction:row;align-items:baseline;gap:6px;padding:0}
+  table.stack.inc-table td[data-label="Gate"]{grid-column:4;grid-row:1;align-items:flex-end}
+  table.stack.inc-table td.strat{grid-column:1 / -1;grid-row:2;text-align:left}
+  table.stack.inc-table td[data-label="Gate"]::before,table.stack.inc-table td.strat::before{content:none}
+  table.stack.inc-table td[data-label="Period"]{grid-column:span 2}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}

@@ -158,7 +158,7 @@ function showTab(name) {
   if (name === "bots") loadBots();
   if (name === "journal") loadJournal();
   if (name === "settings") loadSettings();
-  if (name === "chat") $("#chat_demo_note").hidden = !!(STATUS && STATUS.aiConfigured);
+  if (name === "chat") updateChatNote();
   history.replaceState(null, "", "#" + name);
 }
 $$(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.t)));
@@ -214,17 +214,25 @@ function drawEquity(animate) {
       ctx.fillText("No equity history yet. Run the bots once to start the curve.", 12, H / 2);
       return;
     }
-    const padL = 8, padR = 8, padT = 18, padB = 22;
+    const padL = 70, padR = 8, padT = 12, padB = 22;
     const ys = data.map((p) => p.equity);
-    let mn = Math.min(...ys), mx = Math.max(...ys);
+    const lo = Math.min(...ys), hi = Math.max(...ys);
+    let mn = lo, mx = hi;
     if (mx - mn < 1) { mn -= 1; mx += 1; }
     const span = mx - mn;
     mn -= span * 0.08; mx += span * 0.08;
     const px = (i) => padL + (i / (data.length - 1)) * (W - padL - padR);
     const py = (v) => H - padB - ((v - mn) / (mx - mn)) * (H - padT - padB);
 
-    ctx.fillStyle = "#8aa0bd"; ctx.font = "11px system-ui";
-    ctx.fillText(money(Math.max(...ys)), padL, 12);
+    // High, middle and low as a scale, with faint guide lines.
+    ctx.font = "11px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const ticks = hi - lo >= 2 ? [hi, (hi + lo) / 2, lo] : [hi];
+    ticks.forEach((v) => {
+      ctx.strokeStyle = "#1b2539"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, py(v)); ctx.lineTo(W - padR, py(v)); ctx.stroke();
+      ctx.fillStyle = "#8aa0bd"; ctx.fillText(money(v), padL - 8, py(v));
+    });
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
     ctx.fillText(fmtDate(data[0].t), padL, H - 6);
     const lastLabel = fmtDate(data[data.length - 1].t);
     ctx.fillText(lastLabel, W - padR - ctx.measureText(lastLabel).width, H - 6);
@@ -267,10 +275,23 @@ function describeCycle(status) {
   if ((m = /^opened: (\d+)× ([\d.]+)\/([\d.]+) credit \$(-?\d+)/.exec(status))) return "Opened " + m[1] + " spread" + (m[1] === "1" ? "" : "s") + " at strikes " + m[2] + "/" + m[3] + ", $" + m[4] + " credit each";
   if ((m = /^closed: (\w+) pnl≈\$(-?\d+)/.exec(status))) return "Closed (" + m[1].replace(/_/g, " ") + "), P&L $" + m[2];
   if ((m = /^manage: hold \(value (-?\d+)\/credit (-?\d+), (-?\d+) DTE\)/.exec(status))) return "Holding. Worth $" + m[1] + " to close against $" + m[2] + " credit, " + m[3] + " days to expiry";
-  if ((m = /^open: risk engine declined \((.*)\)/.exec(status))) return "No trade. Sizing said no: " + m[1];
+  if ((m = /^open: risk engine declined \((.*)\)/.exec(status))) return "No trade. " + sizingReason(m[1]);
   if (status === "open: no qualifying spread") return "No trade. No spread met the rules today";
+  if ((m = /^open: cost \$(\d+) too high vs credit \$(\d+)/.exec(status))) return "No trade. Fees and slippage of about $" + m[1] + " would take too much of the $" + m[2] + " credit";
+  if (status === "manage: missing quotes, holding") return "Holding. No prices for the spread right now";
+  if (status === "hold: account risk cap reached or existing risk unknown") return "No trade. The account risk cap is full";
   if ((m = /^hold: (.*)/.exec(status))) return "No trade: " + m[1];
+  if (status === "disabled") return "Paused, so it did not run";
   return status.replace(/^error: /, "Error: ");
+}
+function sizingReason(reason) {
+  let m;
+  if (reason === "Insufficient risk budget for one unit") return "Even one spread would risk more than this bot's limits allow right now";
+  if (reason === "Max concurrent positions reached") return "The bot already holds as many spreads as it is allowed";
+  if (/^No positive Kelly edge/.test(reason)) return "The credit is too small for the risk taken";
+  if ((m = /^(Daily|Weekly) drawdown ([\d.]+)%/.exec(reason))) return "Trading pauses after a " + m[2] + "% loss " + (m[1] === "Daily" ? "in a day" : "in a week");
+  if (reason === "Invalid equity or max-loss") return "The account value could not be read";
+  return "The sizing rules said no (" + reason + ")";
 }
 function renderCycleLog(r) {
   const box = $("#runmsg");
@@ -330,7 +351,7 @@ async function loadResearchCard() {
 
 // ---------- Backtest Lab: included results ----------
 
-let INC_LIMIT = 25;
+let INC_LIMIT = 10;
 let INC_SEL = null;
 function incFiltered(inc) {
   const market = $("#inc_market").value;
@@ -371,8 +392,8 @@ async function renderIncluded() {
 
 $("#inctbl tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) selectIncluded(tr.dataset.id); });
 $("#inctbl tbody").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectIncluded(tr.dataset.id); } });
-$("#inc_more").addEventListener("click", () => { INC_LIMIT += 50; renderIncluded(); });
-["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 25; renderIncluded(); }));
+$("#inc_more").addEventListener("click", () => { INC_LIMIT += 25; renderIncluded(); });
+["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 10; renderIncluded(); }));
 
 function gateRows(run, gate) {
   const c = run.checks;
@@ -404,7 +425,6 @@ async function selectIncluded(id) {
     '<div class="mut">' + esc(fmtDate(run.period.from)) + " to " + esc(fmtDate(run.period.to)) + " · " + esc((BARS[run.interval] || run.interval).toLowerCase()) + " bars · " + m.trades + " trades · win rate " + pct(m.winRatePct) + (m.sharpe != null ? " · Sharpe " + num(m.sharpe) : "") + "</div>" +
     '<div class="checks">' + checks + "</div>" +
     '<div class="verdict ' + run.verdict + '" style="animation-delay:' + (5 * 80 + 120) + 'ms">' + svgMark(run.verdict === "pass") + (run.verdict === "pass" ? "Passed the gate" : "Failed the gate") + "</div>" +
-    '<div class="note">A backtest is not a forecast.</div>' +
     '<div class="row between mt"><span class="mut small">' +
     (synthetic ? "No market data key, so this runs the same strategy on the synthetic symbol " + esc(target) + ". The numbers will not match the ones above." : "Runs this strategy again on fresh market data for " + esc(run.symbol) + ".") +
     '</span><button class="sm" id="inc_rerun">Run again</button></div></div>';
@@ -511,7 +531,7 @@ async function startLab(req) {
         $("#lab_progress_bar").style.width = Math.round((job.progress.done / job.progress.total) * 100) + "%";
         status.textContent = job.progress.label;
       }
-      if (job.state === "done") { done(); status.textContent = ""; renderLabResults(job.result); return; }
+      if (job.state === "done") { done(); status.textContent = labDoneText(job.result); renderLabResults(job.result); revealLabResults(); return; }
       if (job.state === "error") { done(); status.className = "note bad"; status.textContent = job.error; return; }
       setTimeout(poll, 700);
     };
@@ -519,9 +539,25 @@ async function startLab(req) {
   } catch (err) { done(); status.className = "note bad"; status.textContent = err.message; }
 }
 
+function labDoneText(result) {
+  const runs = (result && result.results) || [];
+  if (!runs.length) return "Done. Nothing could be tested.";
+  const strategies = new Set(runs.map((r) => r.strategy)).size;
+  const symbols = new Set(runs.map((r) => r.symbol)).size;
+  return "Done: " + strategies + " strateg" + (strategies === 1 ? "y" : "ies") + " tested" + (symbols > 1 ? " on " + symbols + " symbols" : "") + ". Results are below.";
+}
+
+// The results land under the form, out of view on most screens, so bring the
+// "Done" line and the results below it up to the top.
+function revealLabResults() {
+  $("#lab_status").scrollIntoView({ block: "start", behavior: REDUCED.matches ? "auto" : "smooth" });
+}
+
 const COLORS = ["#3aa0ff", "#22c98a", "#ffb13a", "#ff5c6c", "#7c5cff", "#36d1dc", "#ff9f43", "#b388ff", "#4dd0e1", "#f48fb1"];
 let LAB = null, LAB_SORT = { k: "ret", d: -1 }, LAB_SEL = 0, LAB_TF = "ALL";
 function allWindow(r) { return (r.report.windows || []).find((w) => w.timeframe === "ALL") || {}; }
+// The engine skips Monte-Carlo below 5 trades and reports zeros.
+function mcSkipped(r) { return (allWindow(r).tradeCount || 0) < 5; }
 
 function renderLabResults(result) {
   LAB = result;
@@ -529,19 +565,27 @@ function renderLabResults(result) {
     $("#lab_results").innerHTML = '<div class="note warn">No results' + (result && result.warnings && result.warnings.length ? ": " + result.warnings.map(esc).join("; ") : ". Try a longer date range or another symbol.") + "</div>";
     return;
   }
-  result.results.forEach((r, i) => { r._color = COLORS[i % COLORS.length]; r._vis = true; });
-  LAB_SEL = 0;
+  // Rank by full-run return, and put runs that never traded last: their flat lines say nothing.
+  const score = (r) => { const a = allWindow(r); return a.tradeCount ? a.returnPct ?? -1e9 : -2e9; };
+  const ranked = result.results.map((r, i) => i).sort((a, b) => score(result.results[b]) - score(result.results[a]));
+  // Colours go out in rank order, so the lines shown first never share one.
+  ranked.forEach((i, k) => { result.results[i]._color = COLORS[k % COLORS.length]; });
+  LAB_SEL = ranked[0];
   if (result.winner) {
     const wi = result.results.findIndex((r) => r.symbol === result.winner.symbol && r.strategy === result.winner.strategy);
     if (wi >= 0) LAB_SEL = wi;
   }
+  // Twenty lines on one chart is noise. Start with the best five that traded and
+  // the selected run; the legend brings back any other line.
+  const top = new Set(ranked.filter((i) => allWindow(result.results[i]).tradeCount > 0).slice(0, 5));
+  result.results.forEach((r, i) => { r._vis = top.has(i) || i === LAB_SEL; });
   drawLab(true);
 }
 
 function drawLab(animate) {
   const result = LAB;
   let h = "";
-  if (result.synthetic) h += '<div class="note warn result-in">Synthetic data. These prices were generated for the demo and say nothing about any real market.</div>';
+  if (result.synthetic) h += '<div class="note warn result-in">Synthetic data: these prices were made up for the demo.</div>';
   const a = result.aiSuggestion;
   if (a && a.source === "fallback") {
     const best = a.useStrategies && a.useStrategies[0];
@@ -553,7 +597,8 @@ function drawLab(animate) {
   if (result.warnings && result.warnings.length) h += '<div class="note warn result-in">' + result.warnings.slice(0, 6).map(esc).join(" · ") + "</div>";
   h += '<div class="card full mt result-in"><div class="row between"><div class="hd">Equity curves <span class="mut small">(% return)</span></div><div class="chips">' +
     ["1M", "3M", "1Y", "ALL"].map((t) => '<button class="chip' + (LAB_TF === t ? " on" : "") + '" data-tf="' + t + '">' + t + "</button>").join("") +
-    '</div></div><div class="chart-box"><canvas id="lab_chart" role="img" aria-label="Equity curves for each strategy"></canvas></div><div class="legend" id="lab_legend"></div></div>';
+    '</div></div><div class="chart-box"><canvas id="lab_chart" role="img" aria-label="Equity curves for each strategy"></canvas></div><div class="legend" id="lab_legend"></div>' +
+    (result.results.length > 1 ? '<div class="mut tiny">Click a name to show or hide its line. The thick line is the selected strategy.</div>' : "") + "</div>";
   h += '<div class="card full mt result-in" style="animation-delay:80ms"><div class="hd">Strategies on ' + esc(result.results[0].symbol) + ' <span class="mut small">(click a row for detail)</span></div><div class="tbl-wrap">' + cmpTable() + "</div></div>";
   h += '<div id="lab_detail"></div>';
   $("#lab_results").innerHTML = h;
@@ -563,7 +608,7 @@ function drawLab(animate) {
 }
 
 function cmpTable() {
-  const cols = [["strat", "Strategy"], ["ret", "Return"], ["pf", "PF"], ["dd", "Max DD"], ["sharpe", "Sharpe"], ["tr", "Trades"], ["mc", "Resamples above water"], ["gate", "Gate"], ["verdict", "Verdict"]];
+  const cols = [["strat", "Strategy"], ["ret", "Return"], ["pf", "PF"], ["dd", "Max DD"], ["sharpe", "Sharpe"], ["tr", "Trades"], ["mc", "Redraws with a gain"], ["gate", "Gate"], ["verdict", "Verdict"]];
   const rows = LAB.results.map((r, i) => {
     const a = allWindow(r);
     return { r, i, strat: strategyLabel(r.strategy), ret: a.returnPct ?? -1e9, pf: a.profitFactor ?? -1, dd: a.maxDrawdownPct ?? 1e9, sharpe: a.sharpe ?? -1e9, tr: a.tradeCount || 0, mc: r.monteCarlo.pctAboveWater, gate: r.gateVerdict.pass ? 1 : 0, verdict: r.report.verdict };
@@ -577,11 +622,41 @@ function cmpTable() {
     h += '<tr class="clickable' + (row.i === LAB_SEL ? " sel" : "") + '" data-i="' + row.i + '" style="animation:rise .3s var(--ease-out) both;animation-delay:' + Math.min(n, 12) * 30 + 'ms">' +
       '<td><span class="swatch" style="background:' + r._color + '"></span>' + esc(strategyLabel(r.strategy)) + (win ? ' <span class="pill strong">best</span>' : "") + (r.error ? ' <span class="bad">(error)</span>' : "") + "</td>" +
       '<td class="' + signClass(a.returnPct) + '">' + pct(a.returnPct) + "</td><td>" + num(a.profitFactor) + "</td><td>" + pct(a.maxDrawdownPct) + "</td><td>" + num(a.sharpe) + "</td><td>" + (a.tradeCount || 0) + "</td>" +
-      "<td>" + pct(r.monteCarlo.pctAboveWater, 0) + "</td>" +
+      "<td>" + (mcSkipped(r) ? "–" : pct(r.monteCarlo.pctAboveWater, 0)) + "</td>" +
       '<td><span class="pill ' + (r.gateVerdict.pass ? "pass" : "fail") + '">' + (r.gateVerdict.pass ? "pass" : "fail") + "</span></td>" +
       '<td><span class="pill ' + esc(r.report.verdict) + '">' + esc(r.report.verdict) + "</span></td></tr>";
   });
   return h + "</tbody></table>";
+}
+
+// The full-run gate for a new Lab run, laid out like the included results.
+function labChecks(r) {
+  const g = LAB.gate;
+  const x = r.gateInput;
+  if (!g || !x) return r.gateVerdict.reasons.map((reason) => [plainReason(reason), "", "", false]);
+  const failed = (re) => r.gateVerdict.reasons.some((reason) => re.test(reason) || reason === "invalid backtest measurements");
+  const pfPass = !failed(/^profit factor/);
+  return [
+    ["Trades", String(x.tradeCount), "at least " + g.minTrades, !failed(/^too few trades/)],
+    ["Profit factor", x.profitFactor == null && pfPass ? "no losing trades" : num(x.profitFactor), g.minProfitFactor + " or more", pfPass],
+    ["Average result per trade", money(x.expectancyUsd, 2), "above " + money(g.minExpectancyUsd), !failed(/^expectancy/)],
+    ["Max drawdown", pct(x.maxDrawdownPct), g.maxDrawdownPct + "% or less", !failed(/^max drawdown/)],
+    ["Total return", pct(x.totalReturnPct), g.minTotalReturnPct + "% or more", !failed(/^total return/)],
+  ];
+}
+
+// Gate and window reasons come from the engine in a compact form; say them in words.
+function plainReason(reason) {
+  let m;
+  if ((m = /^too few trades: (\d+) < (\d+)/.exec(reason))) return m[1] + " trades, needs " + m[2];
+  if ((m = /^profit factor (\S+) < (\S+)/.exec(reason))) return m[1] === "n/a" ? "no profit factor yet" : "profit factor " + m[1] + ", needs " + m[2];
+  if ((m = /^expectancy (\S+) ≤ (\S+)/.exec(reason))) return m[1] === "n/a" ? "too few trades for an average" : "average trade " + money(Number(m[1]), 2) + ", needs more than " + money(Number(m[2]));
+  // Same one-decimal rounding as the table cells next to these reasons.
+  if ((m = /^max drawdown (\S+)% > (\S+)%/.exec(reason))) return "drawdown " + pct(Number(m[1])) + ", limit " + m[2] + "%";
+  if ((m = /^total return (\S+)% < (\S+)%/.exec(reason))) return "return " + pct(Number(m[1])) + ", needs " + m[2] + "% or more";
+  if ((m = /^return (\S+)% < 0/.exec(reason))) { const lost = Math.abs(Number(m[1])); return lost < 0.05 ? "lost less than 0.1%" : "lost " + pct(lost); }
+  if (reason === "insufficient data") return "not enough data";
+  return reason;
 }
 
 function renderDetail() {
@@ -590,17 +665,22 @@ function renderDetail() {
   if (!r || !el) return;
   let h = '<div class="card full mt result-in" style="border-color:' + r._color + '66"><div class="hd"><span class="swatch" style="background:' + r._color + '"></span>' + esc(strategyLabel(r.strategy)) + " on " + esc(r.symbol) + ' <span class="pill ' + esc(r.report.verdict) + ' verdict-pop">' + esc(r.report.verdict) + "</span></div>";
   if (r.error) { el.innerHTML = h + '<div class="note bad">' + esc(r.error) + "</div></div>"; return; }
-  h += '<div class="checks">' + (r.gateVerdict.reasons.length
-    ? r.gateVerdict.reasons.map((reason, i) => '<div class="check fail" style="animation-delay:' + i * 80 + 'ms"><span class="mark">' + svgMark(false) + "</span><div>" + esc(reason) + "</div><div></div></div>").join("")
-    : '<div class="check pass"><span class="mark">' + svgMark(true) + "</span><div>Every gate check passed on the full run</div><div></div></div>") + "</div>";
-  h += '<div class="k mt">By window <span class="q" tabindex="0" title="The same backtest cut into windows that end on the last day. Shows whether the edge still works recently.">?</span></div>';
-  h += '<div class="tbl-wrap"><table class="tf-table"><thead><tr><th>Window</th><th>Return</th><th>Trades</th><th>Win rate</th><th>PF</th><th>Max DD</th><th>Sharpe</th></tr></thead><tbody>';
+  h += '<div class="checks">' + labChecks(r).map(([name, value, need, pass], i) =>
+    '<div class="check ' + (pass ? "pass" : "fail") + '" style="animation-delay:' + i * 80 + 'ms"><span class="mark">' + svgMark(pass) + "</span>" +
+    "<div><div>" + esc(name) + '</div><div class="need">Needs ' + esc(need) + '</div></div><div class="val">' + esc(value) + "</div></div>").join("") + "</div>";
+  h += '<div class="k mt">By window <span class="q" tabindex="0" title="The same backtest cut into windows that end on the last day. Shows whether the strategy still works recently.">?</span></div>';
+  h += '<div class="tbl-wrap"><table class="tf-table"><thead><tr><th>Window</th><th>Return</th><th>Trades</th><th>Win rate</th><th>PF</th><th>Max DD</th><th>Sharpe</th><th>Check</th></tr></thead><tbody>';
   r.report.windows.forEach((w) => {
-    h += '<tr class="' + (w.pass ? "pass" : "fail") + '"><td>' + esc(w.timeframe) + '</td><td class="' + signClass(w.returnPct) + '">' + pct(w.returnPct) + "</td><td>" + w.tradeCount + "</td><td>" + pct(w.winRatePct) + "</td><td>" + num(w.profitFactor) + "</td><td>" + pct(w.maxDrawdownPct) + "</td><td>" + num(w.sharpe) + "</td></tr>";
+    const traded = w.tradeCount > 0;
+    h += '<tr class="' + (w.pass ? "pass" : "fail") + '"><td>' + esc(w.timeframe) + '</td><td class="' + signClass(w.returnPct) + '">' + pct(w.returnPct) + "</td><td>" + w.tradeCount + "</td><td>" + (traded ? pct(w.winRatePct) : "–") + "</td><td>" + (traded ? num(w.profitFactor) : "–") + "</td><td>" + pct(w.maxDrawdownPct) + "</td><td>" + (traded ? num(w.sharpe) : "–") + "</td>" +
+      '<td class="why">' + (w.pass ? '<span class="good">passes</span>' : esc(w.reasons.map(plainReason).join(", "))) + "</td></tr>";
   });
   h += "</tbody></table></div>";
+  h += '<div class="note">Windows of a week or a month only need no loss and a drawdown within the limit. Three months also needs a profit factor of 1.0 once there are 5 trades. A year or more uses the full gate.</div>';
   const mc = r.monteCarlo;
-  h += '<div class="note">Monte-Carlo: ' + mc.shuffleCount + " resamples of these trades. " + pct(mc.pctAboveWater, 0) + " ended above water, middle result " + pct(mc.p50ReturnPct) + ", worst 5% at " + pct(mc.p5ReturnPct) + ". A backtest is not a forecast.</div>";
+  h += '<div class="note">' + (mcSkipped(r)
+    ? "Monte-Carlo needs at least 5 trades, so it was skipped for this run."
+    : "Monte-Carlo: the trades were redrawn at random " + mc.shuffleCount + " times. " + pct(mc.pctAboveWater, 0) + " of those runs ended with a gain, the middle one at " + pct(mc.p50ReturnPct) + " and the worst 5% at " + pct(mc.p5ReturnPct) + ".") + "</div>";
   if (r.strategy === "vol_premium" && LAB.request.assetClass === "option") {
     h += '<div class="mt"><button class="ghost sm" id="lab_make_bot">Create a bot from this</button></div>';
   }
@@ -623,7 +703,7 @@ $("#lab_results").addEventListener("click", (e) => {
   const leg = e.target.closest("[data-leg]");
   if (leg) { const r = LAB.results[Number(leg.dataset.leg)]; r._vis = !r._vis; drawOverlay(false); renderLegend(); return; }
   const tr = e.target.closest("tr[data-i]");
-  if (tr) { LAB_SEL = Number(tr.dataset.i); $$("#lab_results tr[data-i]").forEach((x) => x.classList.toggle("sel", x === tr)); drawOverlay(false); renderDetail(); }
+  if (tr) { LAB_SEL = Number(tr.dataset.i); LAB.results[LAB_SEL]._vis = true; $$("#lab_results tr[data-i]").forEach((x) => x.classList.toggle("sel", x === tr)); drawOverlay(false); renderLegend(); renderDetail(); }
 });
 
 function drawOverlay(animate) {
@@ -638,26 +718,33 @@ function drawOverlay(animate) {
     if (cutoff) { const f = pts.filter((p) => String(p.t).slice(0, 10) >= cutoff); if (f.length > 1) pts = f; }
     const base = pts[0].equity || 1;
     return { color: r._color, sel: LAB.results.indexOf(r) === LAB_SEL, pts: pts.map((p) => (p.equity / base - 1) * 100) };
-  });
+  }).sort((a, b) => a.sel - b.sel);
   const render = (progress) => {
     const { ctx, W, H } = setupCanvas(cv);
-    const pad = 12;
+    const pad = 12, padL = 46;
     ctx.clearRect(0, 0, W, H);
-    if (!series.length) { ctx.fillStyle = "#8aa0bd"; ctx.font = "13px system-ui"; ctx.fillText("No curves to show", 12, H / 2); return; }
+    if (!series.length) { ctx.fillStyle = "#8aa0bd"; ctx.font = "13px system-ui"; ctx.fillText("No lines shown. Click a name below to show one.", 12, H / 2); return; }
     let mn = Infinity, mx = -Infinity;
     series.forEach((s) => s.pts.forEach((v) => { if (v < mn) mn = v; if (v > mx) mx = v; }));
     mn = Math.min(mn, 0); mx = Math.max(mx, 0);
-    if (mn === mx) { mn -= 1; mx += 1; }
+    if (mx - mn < 0.2) { mn -= 0.1; mx += 0.1; }
     const py = (v) => H - pad - ((v - mn) / (mx - mn)) * (H - 2 * pad);
-    ctx.strokeStyle = "#243049"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(pad, py(0)); ctx.lineTo(W - pad, py(0)); ctx.stroke();
-    ctx.fillStyle = "#8aa0bd"; ctx.font = "10px system-ui";
-    ctx.fillText("0%", 2, py(0) - 3); ctx.fillText(mx.toFixed(1) + "%", 2, pad + 6); ctx.fillText(mn.toFixed(1) + "%", 2, H - 2);
+    // Labels live in a gutter left of the plot, and the zero line is labelled only
+    // when it sits clear of the top and bottom labels.
+    ctx.font = "10px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const ticks = [[mx, py(mx)], [mn, py(mn)]];
+    if (py(0) - py(mx) > 16 && py(mn) - py(0) > 16) ticks.push([0, py(0)]);
+    ticks.forEach(([v, y]) => {
+      ctx.strokeStyle = v === 0 ? "#2e3d5c" : "#1b2539"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      ctx.fillStyle = "#8aa0bd"; ctx.fillText((v > 0 ? "+" : "") + v.toFixed(Math.abs(mx - mn) < 5 ? 1 : 0) + "%", padL - 6, y);
+    });
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
     series.forEach((s) => {
       const n = s.pts.length;
-      const px = (i) => pad + (i / Math.max(1, n - 1)) * (W - 2 * pad);
+      const px = (i) => padL + (i / Math.max(1, n - 1)) * (W - padL - pad);
       const last = Math.max(1, Math.round(progress * (n - 1)));
-      ctx.beginPath(); ctx.strokeStyle = s.color; ctx.lineWidth = s.sel ? 2.6 : 1.3; ctx.globalAlpha = s.sel ? 1 : 0.6;
+      ctx.beginPath(); ctx.strokeStyle = s.color; ctx.lineWidth = s.sel ? 2.6 : 1.3; ctx.globalAlpha = s.sel ? 1 : 0.55;
       ctx.moveTo(px(0), py(s.pts[0]));
       for (let i = 1; i <= last; i++) ctx.lineTo(px(i), py(s.pts[i]));
       ctx.stroke(); ctx.globalAlpha = 1;
@@ -722,7 +809,7 @@ $("#bottbl tbody").addEventListener("click", async (e) => {
     if (act === "run") {
       btn.disabled = true; btn.textContent = "Running";
       const r = await api("/api/bots/" + encodeURIComponent(id) + "/cycle", { method: "POST" });
-      toast(bot.name + ": " + describeCycle(r.status));
+      toast(bot.name + ": " + describeCycle(r.status) + ".");
     } else if (act === "arm") {
       btn.disabled = true; btn.textContent = "Arming";
       toast("Arming " + bot.name + ". The Lab is backtesting its symbol.");
@@ -737,6 +824,8 @@ $("#bottbl tbody").addEventListener("click", async (e) => {
       $("select", form).value = bot.riskProfile;
       const values = await dialog({ title: "Edit " + bot.name, body: form, ok: "Save", form: true });
       if (!values) return;
+      const problem = botFormProblem({ name: bot.name, stakeUsd: Number(values.stakeUsd) });
+      if (problem) { toast(problem, "bad"); return; }
       await api("/api/bots/" + encodeURIComponent(id), { method: "PATCH", body: { stakeUsd: Number(values.stakeUsd), riskProfile: values.riskProfile } });
       toast("Saved " + bot.name + ".", "good");
     } else if (act === "delete") {
@@ -755,9 +844,20 @@ $("#bottbl tbody").addEventListener("click", async (e) => {
   }
 });
 
+// Same rules as the server, checked first so a typo never becomes a failed request.
+function botFormProblem(b) {
+  const problems = [];
+  if (!String(b.name).trim()) problems.push("Give the bot a name.");
+  if (!(b.stakeUsd > 0)) problems.push("The budget has to be more than $0.");
+  else if (b.stakeUsd > 10000000) problems.push("The budget can be at most $10,000,000.");
+  return problems.join(" ");
+}
+
 $("#create").addEventListener("click", async () => {
   const body = { name: $("#f_name").value, symbol: $("#f_symbol").value, stakeUsd: Number($("#f_stake").value), mode: $("#f_mode").value, riskProfile: $("#f_risk").value };
   const msg = $("#createmsg");
+  const problem = botFormProblem(body);
+  if (problem) { msg.className = "note bad"; msg.textContent = problem; return; }
   try {
     const bot = await api("/api/bots", { method: "POST", body });
     msg.className = "note";
@@ -809,6 +909,24 @@ async function loadJournal() {
 
 // ---------- chat ----------
 
+// Start on a provider that has a key, and say so when the chosen one has none.
+function pickChatProvider() {
+  const ready = STATUS.aiProviders || [];
+  const sel = $("#chat_provider");
+  if (ready.length && !ready.includes(sel.value)) sel.value = ready[0];
+  updateChatNote();
+}
+function updateChatNote() {
+  const ready = (STATUS && STATUS.aiProviders) || [];
+  const sel = $("#chat_provider");
+  const note = $("#chat_demo_note");
+  note.hidden = ready.includes(sel.value);
+  note.textContent = ready.length
+    ? sel.selectedOptions[0].textContent + " has no key yet, so answers are fixed demo replies. Pick a provider you have set up, or add a key in Settings."
+    : "No AI key is set, so answers are fixed demo replies about how the engine works. Add a key in Settings to talk to a real model.";
+}
+$("#chat_provider").addEventListener("change", updateChatNote);
+
 const chatHistory = [];
 async function sendChat(text) {
   const msg = (text || $("#chatinput").value).trim();
@@ -843,7 +961,7 @@ $("#chat_suggest").addEventListener("click", (e) => { const c = e.target.closest
 
 // ---------- settings ----------
 
-const AI_FIELDS = [["mimo", "MiMo"], ["anthropic", "Anthropic"], ["openai", "OpenAI"], ["openrouter", "OpenRouter"], ["deepseek", "DeepSeek"], ["gemini", "Gemini"], ["custom", "Local model (optional key)"]];
+const AI_FIELDS = [["anthropic", "Anthropic"], ["openai", "OpenAI"], ["gemini", "Gemini"], ["openrouter", "OpenRouter"], ["deepseek", "DeepSeek"], ["mimo", "MiMo"], ["custom", "Local model (optional key)"]];
 async function loadSettings() {
   const s = await api("/api/settings");
   const conn = $("#conn");
@@ -867,7 +985,7 @@ async function loadSettings() {
 $("#s_ai_save").addEventListener("click", async () => {
   const body = { mimoBaseUrl: $("#s_mimo_url").value, mimoModel: $("#s_mimo_model").value, customBaseUrl: $("#s_custom_url").value, customModel: $("#s_custom_model").value };
   AI_FIELDS.forEach(([id]) => { const v = $("#s_" + id + "_key").value.trim(); if (v) body["aiKey_" + id] = v; });
-  try { await api("/api/settings", { method: "POST", body }); $("#s_ai_msg").textContent = "Saved."; await loadSettings(); await loadStatus(); }
+  try { await api("/api/settings", { method: "POST", body }); $("#s_ai_msg").textContent = "Saved."; await loadSettings(); await loadStatus(); pickChatProvider(); }
   catch (err) { $("#s_ai_msg").textContent = err.message; }
 });
 $("#s_ai_test").addEventListener("click", async (e) => {
@@ -925,7 +1043,7 @@ window.addEventListener("resize", () => {
     strategies.forEach((s) => { STRATEGY_NAMES[s.id] = s.name; });
     STRATEGY_NAMES.vol_premium = "Put credit spreads";
     await loadStatus();
-    $("#chat_demo_note").hidden = STATUS.aiConfigured;
+    pickChatProvider();
     await Promise.all([loadEquity(true), loadResearchCard(), loadSettings()]);
     const initial = location.hash.slice(1);
     if (initial && $("#" + initial) && $("#" + initial).classList.contains("panel")) showTab(initial);

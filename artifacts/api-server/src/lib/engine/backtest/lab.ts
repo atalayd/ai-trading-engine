@@ -17,7 +17,7 @@ import {
   type StrategyEntry,
 } from "../strategies/registry.js";
 import { AGGRESSIVE_LIMITS, CONSERVATIVE_LIMITS, type RiskLimits } from "../riskEngine.js";
-import { evaluatePromotionGate } from "./promotionGate.js";
+import { evaluatePromotionGate, type GateInput } from "./promotionGate.js";
 import { getDailyAdjusted, getIntraday, getCryptoIntraday, getHistoricalOptions, type Interval } from "../../data/alphaVantage.js";
 import { runVolPremiumBacktest } from "./volPremiumBacktest.js";
 import type { ChainContract } from "../strategies/volPremium.js";
@@ -44,6 +44,8 @@ export interface StrategyResult {
   equityCurve: { t: string; equity: number }[];
   trades: unknown[];
   gateVerdict: { pass: boolean; reasons: string[] };
+  /** The full-run measurements the gate judged, so the page can show each check. */
+  gateInput?: GateInput;
   aiVerdict?: { pass: boolean | null; rationale: string; rankScore: number };
   monteCarlo: {
     p5ReturnPct: number;
@@ -357,16 +359,17 @@ export function evaluateVolPremiumResult(
   const gp = bt.trades.filter((t) => t.pnlUsd > 0).reduce((s, t) => s + t.pnlUsd, 0);
   const gl = -bt.trades.filter((t) => t.pnlUsd < 0).reduce((s, t) => s + t.pnlUsd, 0);
   const profitFactor = gl > 0 ? Math.round((gp / gl) * 100) / 100 : gp > 0 ? Infinity : null;
-  const gateVerdict = evaluatePromotionGate({
+  const gateInput: GateInput = {
     tradeCount: bt.tradeCount,
     profitFactor,
     expectancyUsd: bt.expectancyUsd,
     maxDrawdownPct: bt.maxDrawdownPct,
     totalReturnPct: bt.totalReturnPct,
-  });
+  };
+  const gateVerdict = evaluatePromotionGate(gateInput);
 
   const report = sliceByTimeframe(bt.equityCurve, bt.trades, { fullRunGate: gateVerdict });
-  return { symbol, strategy: VOL_PREMIUM_STRATEGY_ID, report, equityCurve: bt.equityCurve, trades: bt.trades, gateVerdict, monteCarlo };
+  return { symbol, strategy: VOL_PREMIUM_STRATEGY_ID, report, equityCurve: bt.equityCurve, trades: bt.trades, gateVerdict, gateInput, monteCarlo };
 }
 
 // The provider returns YYYY-MM-DD or YYYY-MM-DD HH:mm:ss. ISO requests
@@ -571,6 +574,7 @@ function runSingleBacktest(
     equityCurve: btResult.equityCurve,
     trades: btResult.trades,
     gateVerdict,
+    gateInput,
     monteCarlo,
   };
 }

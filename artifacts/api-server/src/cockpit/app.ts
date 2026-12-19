@@ -17,12 +17,13 @@ import { AGGRESSIVE_LIMITS, CONSERVATIVE_LIMITS } from "../lib/engine/riskEngine
 import { isMarketOpen } from "../lib/engine/brokerConstraints.js";
 import { armBot } from "../lib/engine/autoMode.js";
 import { runLab, type LabRequest, type LabResult } from "../lib/engine/backtest/lab.js";
+import { DEFAULT_GATE, type GateThresholds } from "../lib/engine/backtest/promotionGate.js";
 import { getAllStrategies, VOL_PREMIUM_STRATEGY_ID } from "../lib/engine/strategies/registry.js";
 import { getUniverse, CORE_WATCHLIST } from "../lib/engine/universe.js";
-import { askAi, getLocalAiKey, getCustomBaseUrl, getCustomModel } from "../lib/engine/ai/localLlm.js";
+import { askAi, getLocalAiKey } from "../lib/engine/ai/localLlm.js";
 import { testKey, type AiProvider } from "../lib/llm.js";
 import { seedPicks } from "../scripts/seedPicks.js";
-import { isSyntheticSymbol, prepareSyntheticData, runSimulatedDay, syntheticOnlyError } from "../lib/demo/demoMode.js";
+import { isSyntheticSymbol, prepareSyntheticData, recordSimEquity, runSimulatedDay, syntheticOnlyError } from "../lib/demo/demoMode.js";
 import { SYNTHETIC_COIN, SYNTHETIC_STOCK } from "../lib/demo/syntheticMarket.js";
 import { errorMessage } from "../lib/errors.js";
 import { demoChatReply } from "./demoChat.js";
@@ -46,20 +47,27 @@ export type CockpitContext = {
   env?: Record<string, string | undefined>;
 };
 
-const AI_PROVIDERS = ["mimo", "anthropic", "openai", "openrouter", "deepseek", "gemini", "custom"] as const satisfies readonly AiProvider[];
+const AI_PROVIDERS = ["anthropic", "openai", "gemini", "openrouter", "deepseek", "mimo", "custom"] as const satisfies readonly AiProvider[];
+const CUSTOM_BASE_URL = "ai.custom.baseUrl";
+const CUSTOM_MODEL = "ai.custom.model";
 
 type Job = {
   state: "queued" | "running" | "done" | "error";
   progress: { done: number; total: number; label: string };
-  result: (LabResult & { synthetic: boolean }) | null;
+  result: (LabResult & { synthetic: boolean; gate: GateThresholds }) | null;
   error: string | null;
   startedAt: number;
 };
 
+// Bot form errors are shown to the user as they are, so they read as sentences.
+const BudgetSchema = z.coerce.number({ invalid_type_error: "Enter the budget as a number of dollars." })
+  .positive("The budget has to be more than $0.")
+  .max(10_000_000, "The budget can be at most $10,000,000.");
+
 const CreateBotSchema = z.object({
-  name: z.string().trim().min(1).max(40),
-  symbol: z.string().trim().regex(/^[A-Za-z0-9./-]{1,12}$/, "invalid symbol"),
-  stakeUsd: z.coerce.number().positive().max(10_000_000),
+  name: z.string().trim().min(1, "Give the bot a name.").max(40, "Keep the name to 40 characters or fewer."),
+  symbol: z.string().trim().regex(/^[A-Za-z0-9./-]{1,12}$/, "Enter a ticker such as SPY."),
+  stakeUsd: BudgetSchema,
   strategy: z.string().default(VOL_PREMIUM_STRATEGY_ID),
   assetClass: z.literal("option").default("option"),
   mode: z.enum(["directed", "auto"]).default("directed"),
@@ -67,9 +75,9 @@ const CreateBotSchema = z.object({
 });
 
 const UpdateBotSchema = z.object({
-  stakeUsd: z.coerce.number().positive().max(10_000_000).optional(),
+  stakeUsd: BudgetSchema.optional(),
   riskProfile: z.enum(["conservative", "aggressive"]).optional(),
-}).refine((b) => b.stakeUsd != null || b.riskProfile != null, "nothing to change");
+}).refine((b) => b.stakeUsd != null || b.riskProfile != null, "Change the budget or the risk profile.");
 
 const iso = z.string().datetime();
 const LabSchema = z.object({
@@ -91,7 +99,7 @@ const ChatSchema = z.object({
 });
 
 function zodMessage(err: z.ZodError): string {
-  return err.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message)).join("; ");
+  return [...new Set(err.issues.map((i) => i.message))].join(" ");
 }
 
 export function createCockpitApp(ctx: CockpitContext): Express {
@@ -161,7 +169,7 @@ export function createCockpitApp(ctx: CockpitContext): Express {
 
   const aiReady = (provider: AiProvider): boolean =>
     provider === "custom"
-      ? !!(settings.get("ai.custom.baseUrl") || env["CUSTOM_LLM_BASE_URL"])
+      ? !!(settings.get(CUSTOM_BASE_URL) || env["CUSTOM_LLM_BASE_URL"])
       : !!getLocalAiKey(provider);
 
   const needBroker = (res: Response): Broker | null => {
@@ -194,6 +202,7 @@ export function createCockpitApp(ctx: CockpitContext): Express {
       botCount: store.listBots().length,
       enabledBots: store.listBots().filter((b) => b.enabled === 1).length,
       aiConfigured: AI_PROVIDERS.some(aiReady),
+      aiProviders: AI_PROVIDERS.filter(aiReady),
       syntheticSymbols: { stock: SYNTHETIC_STOCK, coin: SYNTHETIC_COIN },
     });
   });
@@ -256,6 +265,7 @@ export function createCockpitApp(ctx: CockpitContext): Express {
     const broker = needBroker(res);
     if (!broker) return;
     const result = await runBotCycle(broker, store, bot);
+    if (ctx.sim) await recordSimEquity(store, ctx.sim);
     res.json({ status: result.status, name: bot.name });
   });
 
@@ -337,7 +347,7 @@ export function createCockpitApp(ctx: CockpitContext): Express {
           prepareSyntheticData(store, labReq);
         }
         const result = await runLab(store, labReq, (p) => { job.progress = p; });
-        job.result = { ...result, synthetic };
+        job.result = { ...result, synthetic, gate: DEFAULT_GATE };
         job.state = "done";
       } catch (err) {
         job.error = err instanceof Error ? err.message : String(err);
@@ -407,9 +417,11 @@ Only describe figures given in the conversation or the current state. Say what d
       defaultRiskProfile: settings.get(SETTINGS_KEYS.DEFAULT_RISK_PROFILE) ?? "conservative",
       mimoBaseUrl: settings.get(SETTINGS_KEYS.MIMO_BASE_URL) ?? "",
       mimoModel: settings.get(SETTINGS_KEYS.MIMO_MODEL) ?? "",
-      aiKeys: Object.fromEntries(AI_PROVIDERS.map((p) => [p, p === "custom" ? aiReady(p) : !!getLocalAiKey(p)])),
-      customBaseUrl: settings.get("ai.custom.baseUrl") ?? getCustomBaseUrl(),
-      customModel: settings.get("ai.custom.model") ?? getCustomModel(),
+      aiKeys: Object.fromEntries(AI_PROVIDERS.map((p) => [p, !!getLocalAiKey(p)])),
+      // Only values someone chose. The defaults stay placeholders in the form, so
+      // saving an empty form cannot switch the local model on.
+      customBaseUrl: settings.get(CUSTOM_BASE_URL) || env["CUSTOM_LLM_BASE_URL"] || "",
+      customModel: settings.get(CUSTOM_MODEL) || env["CUSTOM_LLM_MODEL"] || "",
     });
   });
 
@@ -425,10 +437,15 @@ Only describe figures given in the conversation or the current state. Say what d
       if (typeof key === "string" && key.trim()) settings.setSecret(`${SETTINGS_KEYS.AI_KEY_PREFIX}${provider}`, key.trim());
     }
     const text = (k: string): string | null => (typeof body[k] === "string" ? (body[k] as string).trim().slice(0, 300) : null);
-    const mimoUrl = text("mimoBaseUrl"); if (mimoUrl != null) settings.set(SETTINGS_KEYS.MIMO_BASE_URL, mimoUrl);
-    const mimoModel = text("mimoModel"); if (mimoModel != null) settings.set(SETTINGS_KEYS.MIMO_MODEL, mimoModel);
-    const customUrl = text("customBaseUrl"); if (customUrl != null) settings.set("ai.custom.baseUrl", customUrl);
-    const customModel = text("customModel"); if (customModel != null) settings.set("ai.custom.model", customModel);
+    const saveText = (field: string, key: string): void => {
+      const value = text(field);
+      if (value) settings.set(key, value);
+      else if (value === "") settings.delete(key);
+    };
+    saveText("mimoBaseUrl", SETTINGS_KEYS.MIMO_BASE_URL);
+    saveText("mimoModel", SETTINGS_KEYS.MIMO_MODEL);
+    saveText("customBaseUrl", CUSTOM_BASE_URL);
+    saveText("customModel", CUSTOM_MODEL);
     const risk = text("defaultRiskProfile");
     if (risk != null) {
       if (risk !== "conservative" && risk !== "aggressive") { res.status(400).json({ error: "Risk profile must be conservative or aggressive." }); return; }

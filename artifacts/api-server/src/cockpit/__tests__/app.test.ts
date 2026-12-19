@@ -107,9 +107,9 @@ describe("cockpit in demo mode", () => {
   it("moves the simulated clock forward one trading day per run", async () => {
     const before = String((await call("/api/status")).body["simDate"]);
     const run = await call("/api/bots/cycle-all", { method: "POST" });
-    expect(run.body["date"]).toBe(before);
     const after = String((await call("/api/status")).body["simDate"]);
     expect(after > before).toBe(true);
+    expect(run.body["date"]).toBe(after);
   });
 
   it("pauses every bot with the kill switch", async () => {
@@ -137,6 +137,32 @@ describe("cockpit in demo mode", () => {
     expect(String(body["error"])).toMatch(/\.env/);
   });
 
+  it("does not switch the AI on when Settings is saved with nothing filled in", async () => {
+    const before = await call("/api/settings");
+    expect(before.body["customBaseUrl"]).toBe("");
+    const saved = await call("/api/settings", { method: "POST", body: { mimoBaseUrl: "", mimoModel: "", customBaseUrl: "", customModel: "" } });
+    expect(saved.status).toBe(200);
+    const { body } = await call("/api/status");
+    expect(body["aiConfigured"]).toBe(false);
+    expect(body["aiProviders"]).toEqual([]);
+    const chat = await call("/api/chat", { method: "POST", body: { messages: [{ role: "user", content: "What is demo mode?" }], provider: "custom" } });
+    expect(chat.status).toBe(200);
+    expect(chat.body["demo"]).toBe(true);
+  });
+
+  it("counts a local model as set up only once its address is saved, and clears it again", async () => {
+    await call("/api/settings", { method: "POST", body: { customBaseUrl: "http://localhost:1234/v1" } });
+    expect((await call("/api/status")).body["aiProviders"]).toEqual(["custom"]);
+    await call("/api/settings", { method: "POST", body: { customBaseUrl: "" } });
+    expect((await call("/api/status")).body["aiProviders"]).toEqual([]);
+  });
+
+  it("explains bot form mistakes in plain sentences", async () => {
+    const { status, body } = await call("/api/bots", { method: "POST", body: { name: " ", symbol: "DEMO", stakeUsd: 0 } });
+    expect(status).toBe(400);
+    expect(body["error"]).toBe("Give the bot a name. The budget has to be more than $0.");
+  });
+
   it("serves the included research results", async () => {
     const { body } = await call("/api/included");
     expect(Array.isArray(body["runs"])).toBe(true);
@@ -157,8 +183,9 @@ describe("cockpit in demo mode", () => {
       job = (await call(`/api/backtest/${String(started.body["jobId"])}`)).body;
     }
     expect(job["state"]).toBe("done");
-    const result = job["result"] as { synthetic: boolean; results: { symbol: string; strategy: string }[] };
+    const result = job["result"] as { synthetic: boolean; gate: { minTrades: number }; results: { symbol: string; strategy: string }[] };
     expect(result.synthetic).toBe(true);
-    expect(result.results).toEqual([expect.objectContaining({ symbol: "DEMO", strategy: "vol_premium" })]);
+    expect(result.gate.minTrades).toBe(30);
+    expect(result.results).toEqual([expect.objectContaining({ symbol: "DEMO", strategy: "vol_premium", gateInput: expect.objectContaining({ tradeCount: expect.any(Number) }) })]);
   });
 });
