@@ -61,7 +61,7 @@ type Job = {
 
 // Bot form errors are shown to the user as they are, so they read as sentences.
 const BudgetSchema = z.coerce.number({ invalid_type_error: "Enter the budget as a number of dollars." })
-  .positive("The budget has to be more than $0.")
+  .min(100, "The budget has to be at least $100.")
   .max(10_000_000, "The budget can be at most $10,000,000.");
 
 const CreateBotSchema = z.object({
@@ -280,9 +280,9 @@ export function createCockpitApp(ctx: CockpitContext): Express {
   });
 
   app.post("/api/bots/kill", (_req, res) => {
-    const bots = store.listBots();
-    for (const b of bots) store.setBotEnabled(b.id, false);
-    res.json({ ok: true, disabled: bots.length });
+    const running = store.listBots().filter((b) => b.enabled === 1);
+    for (const b of running) store.setBotEnabled(b.id, false);
+    res.json({ ok: true, disabled: running.length });
   });
 
   app.post("/api/bots/:id/arm", async (req: Request<{ id: string }>, res): Promise<void> => {

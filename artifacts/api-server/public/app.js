@@ -853,7 +853,7 @@ $("#bottbl tbody").addEventListener("click", async (e) => {
 function botFormProblem(b) {
   const problems = [];
   if (!String(b.name).trim()) problems.push("Give the bot a name.");
-  if (!(b.stakeUsd > 0)) problems.push("The budget has to be more than $0.");
+  if (!(b.stakeUsd >= 100)) problems.push("The budget has to be at least $100.");
   else if (b.stakeUsd > 10000000) problems.push("The budget can be at most $10,000,000.");
   return problems.join(" ");
 }
@@ -1028,7 +1028,7 @@ $("#kill").addEventListener("click", async () => {
   try {
     const r = await api("/api/bots/kill", { method: "POST" });
     (window.BOTS || []).forEach((b) => FLASH.add(b.id));
-    toast("Paused " + r.disabled + " bot" + (r.disabled === 1 ? "" : "s") + ".", "good");
+    toast(r.disabled ? "Paused " + r.disabled + " bot" + (r.disabled === 1 ? "" : "s") + "." : "No bots were running.", "good");
     await loadStatus();
     await loadBots();
   } catch (err) { toast(err.message, "bad"); }

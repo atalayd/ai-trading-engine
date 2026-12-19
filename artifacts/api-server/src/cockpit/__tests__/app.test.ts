@@ -112,11 +112,17 @@ describe("cockpit in demo mode", () => {
     expect(run.body["date"]).toBe(after);
   });
 
-  it("pauses every bot with the kill switch", async () => {
+  it("pauses every bot with the kill switch and counts only the ones it turned off", async () => {
+    const before = (await call("/api/bots")).body as unknown as { enabled: number }[];
+    const running = before.filter((b) => b.enabled === 1).length;
+    expect(running).toBeGreaterThan(0);
+    expect(running).toBeLessThan(before.length);
     const { body } = await call("/api/bots/kill", { method: "POST" });
     expect(body["ok"]).toBe(true);
+    expect(body["disabled"]).toBe(running);
     const bots = (await call("/api/bots")).body as unknown as { enabled: number }[];
     expect(bots.every((b) => b.enabled === 0)).toBe(true);
+    expect((await call("/api/bots/kill", { method: "POST" })).body["disabled"]).toBe(0);
   });
 
   it("answers chat with a labelled demo reply when no AI key is set", async () => {
@@ -160,7 +166,11 @@ describe("cockpit in demo mode", () => {
   it("explains bot form mistakes in plain sentences", async () => {
     const { status, body } = await call("/api/bots", { method: "POST", body: { name: " ", symbol: "DEMO", stakeUsd: 0 } });
     expect(status).toBe(400);
-    expect(body["error"]).toBe("Give the bot a name. The budget has to be more than $0.");
+    expect(body["error"]).toBe("Give the bot a name. The budget has to be at least $100.");
+    const [first] = (await call("/api/bots")).body as unknown as { id: string }[];
+    const edit = await call(`/api/bots/${first!.id}`, { method: "PATCH", body: { stakeUsd: 50 } });
+    expect(edit.status).toBe(400);
+    expect(edit.body["error"]).toBe("The budget has to be at least $100.");
   });
 
   it("serves the included research results", async () => {
