@@ -778,7 +778,7 @@ function renderDetail() {
   const mc = r.monteCarlo;
   h += '<div class="note">' + (mcSkipped(r)
     ? "Monte-Carlo needs at least 5 trades, so it was skipped for this run."
-    : "Monte-Carlo: the trades were redrawn at random " + mc.shuffleCount + " times. " + pct(mc.pctAboveWater, 0) + " of those runs ended with a gain, the middle one at " + pct(mc.p50ReturnPct) + " and the worst 5% at " + pct(mc.p5ReturnPct) + ".") + "</div>";
+    : "Monte-Carlo: the trades were redrawn at random " + Number(mc.shuffleCount).toLocaleString("en-US") + " times. " + pct(mc.pctAboveWater, 0) + " of those runs ended with a gain, the middle one at " + pct(mc.p50ReturnPct) + " and the worst 5% at " + pct(mc.p5ReturnPct) + ".") + "</div>";
   if (r.strategy === "vol_premium" && LAB.request.assetClass === "option") {
     h += '<div class="mt"><button class="ghost sm" id="lab_make_bot">Create a bot from this</button></div>';
   }
