@@ -507,6 +507,7 @@ function rerunIncluded(run) {
     judgeMode: "gate",
   };
   $("#lab_asset").value = req.assetClass;
+  renderStrategyChips();
   $("#lab_interval").value = req.interval;
   $("#lab_risk").value = req.riskProfile;
   $("#lab_start").value = req.startISO.slice(0, 10);
