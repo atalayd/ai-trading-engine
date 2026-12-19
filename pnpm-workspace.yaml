@@ -9,8 +9,12 @@ catalog:
 
 minimumReleaseAge: 1440
 
-onlyBuiltDependencies:
-  - '@swc/core'
-  - esbuild
-  - msw
-  - unrs-resolver
+# Packages allowed to run install scripts. The two set to false only ship
+# optional setup scripts the app does not need.
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  msw: true
+  unrs-resolver: true
+  '@google/genai': false
+  protobufjs: false

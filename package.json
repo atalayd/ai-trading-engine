@@ -10,6 +10,9 @@
     "test": "pnpm -C artifacts/api-server run test"
   },
   "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "devDependencies": {
     "prettier": "^3.8.1",
     "typescript": "~5.9.2"
