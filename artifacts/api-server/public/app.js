@@ -424,6 +424,8 @@ async function renderIncluded() {
   const to = inc.runs.map((r) => r.period.to).sort().slice(-1)[0];
   $("#inc-sub").textContent = inc.runs.length + " runs from the developer's research, covering " + fmtDate(from) + " to " + fmtDate(to) + ".";
   const rows = incFiltered(inc);
+  // A run hidden by the filters takes its open detail card with it.
+  if (INC_SEL && !rows.some((r) => r.id === INC_SEL)) { INC_SEL = null; $("#inc_detail").innerHTML = ""; }
   const tb = $("#inctbl tbody");
   tb.innerHTML = "";
   rows.slice(0, INC_LIMIT).forEach((r) => {
