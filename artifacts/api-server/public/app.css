@@ -133,6 +133,9 @@ canvas{width:100%;height:220px;display:block}
 .verdict.pass{background:#22c98a1f;color:var(--good);border:1px solid var(--good)}
 .verdict.fail{background:#ff5c6c1f;color:var(--bad);border:1px solid var(--bad)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#lab_results.reveal>*{animation:rise .35s var(--ease-out) both}
+#lab_results.reveal>*:nth-child(2){animation-delay:60ms}
+#lab_results.reveal>*:nth-child(n+3){animation-delay:120ms}
 @keyframes pop{0%{opacity:0;transform:scale(.85)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
 
 /* lab results */

@@ -550,6 +550,11 @@ function labDoneText(result) {
 // The results land under the form, out of view on most screens, so bring the
 // "Done" line and the results below it up to the top.
 function revealLabResults() {
+  const box = $("#lab_results");
+  // Restart the fade on every run, including "Run again" on the same results.
+  box.classList.remove("reveal");
+  void box.offsetWidth;
+  box.classList.add("reveal");
   $("#lab_status").scrollIntoView({ block: "start", behavior: REDUCED.matches ? "auto" : "smooth" });
 }
 
