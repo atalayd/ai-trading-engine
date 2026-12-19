@@ -16,6 +16,24 @@ function flatBars(n: number, price = 100, vol = 1000): Bar[] {
 }
 
 describe("runBarStrategyBacktest", () => {
+  it("keeps later bars out of every strategy decision", () => {
+    const historyLengths: number[] = [];
+    runBarStrategyBacktest({
+      bars: flatBars(3),
+      strategy: {
+        name: "history_probe",
+        evaluate({ bars }) {
+          historyLengths.push(bars.length);
+          return { action: "hold", reason: "inspect" };
+        },
+      },
+      riskLimits: AGGRESSIVE_LIMITS,
+      startingEquity: 100_000,
+      assetClass: "crypto",
+    });
+    expect(historyLengths).toEqual([1, 2, 3]);
+  });
+
   it("takes one cost-adjusted profitable breakout trade that hits target", () => {
     const bars = flatBars(60, 100, 1000);
     bars.push({ t: "2026-01-01T15:00:00Z", o: 100, h: 106, l: 100, c: 105, v: 12000 }); // breakout (enter @105)

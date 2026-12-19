@@ -1,7 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { Store, type TradeRow, type BotRow } from "../../storage/sqliteStore";
 import { accountOpenRiskUsd, runBotCycle } from "../botsEngine";
 import type { AlpacaKeys } from "../../alpaca";
+import { alpacaPaperBroker } from "../broker";
+
+const paper: AlpacaKeys = { mode: "paper", keyId: "PK-fixture", secretKey: "fixture" };
+
+const bot: BotRow = {
+  id: "b1", name: "Example", assetClass: "option", strategy: "vol_premium", mode: "directed",
+  symbol: "SPY", stakeUsd: 5000, enabled: 1, createdAt: new Date().toISOString(),
+};
+
+afterEach(() => vi.unstubAllGlobals());
 
 function openSpread(journalKey: string, symbol: string, widthUsd: number, creditUsd: number, units: number): TradeRow {
   return {
@@ -52,14 +62,28 @@ describe("multi-bot isolation + governor", () => {
     store.close();
   });
 
-  it("blocks a non-live-enabled bot when LIVE keys are active (no broker call)", async () => {
+  it("refuses to delete a bot with open risk and preserves its journal", () => {
     const store = new Store(":memory:");
-    const bot: BotRow = { id: "b1", name: "SPY", assetClass: "option", strategy: "vol_premium", mode: "directed", symbol: "SPY", stakeUsd: 5000, enabled: 1, createdAt: new Date().toISOString() };
-    store.upsertBot(bot); // liveEnabled defaults to 0
-    const liveKeys: AlpacaKeys = { keyId: "k", secretKey: "s", mode: "live" };
-    // The gate returns BEFORE any getAccount/order call, so this needs no network/mock.
-    const res = await runBotCycle(liveKeys, store, store.getBot("b1")!);
-    expect(res.status).toContain("not live-enabled");
+    store.upsertBot(bot);
+    const trade = openSpread(bot.id, bot.symbol, 500, 120, 2);
+    store.insertTrade(trade);
+    expect(() => store.deleteBot(bot.id)).toThrow("open position");
+    expect(store.getBot(bot.id)).toBeDefined();
+    expect(store.listOpenTrades()).toEqual([trade]);
+    store.close();
+  });
+
+  it("blocks unsupported assets, unarmed bots and invalid broker modes without a request", async () => {
+    const store = new Store(":memory:");
+    const send = vi.fn();
+    vi.stubGlobal("fetch", send);
+    expect(() => alpacaPaperBroker({ ...paper, mode: "invalid" } as unknown as AlpacaKeys)).toThrow("paper credentials");
+    const broker = alpacaPaperBroker(paper);
+    const wrongMarket = await runBotCycle(broker, store, { ...bot, assetClass: "crypto" });
+    expect(wrongMarket.status).toContain("options strategy");
+    const unarmed = await runBotCycle(broker, store, { ...bot, mode: "auto", armState: "armed" });
+    expect(unarmed.status).toContain("matching");
+    expect(send).not.toHaveBeenCalled();
     store.close();
   });
 });

@@ -13,10 +13,6 @@ catalogs:
       specifier: 3.25.76
       version: 3.25.76
 
-overrides:
-  '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
-  rollup>@rollup/rollup-win32-x64-gnu: '-'
-
 importers:
 
   .:

@@ -1,6 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll, vi } from "vitest";
+import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { SettingsStore, SETTINGS_KEYS, localEncrypt, localDecrypt, maskKeyValue } from "../settingsStore.js";
+
+// Keep the test key in memory, separate from any saved cockpit credentials.
+beforeAll(() => { vi.stubEnv("LOCAL_SECRET_KEY", randomBytes(32).toString("base64")); });
+afterAll(() => { vi.unstubAllEnvs(); });
 
 describe("SettingsStore", () => {
   let db: DatabaseSync;
@@ -75,7 +80,6 @@ describe("SettingsStore", () => {
 
   it("SETTINGS_KEYS constants are defined", () => {
     expect(SETTINGS_KEYS.ALPACA_PAPER_KEY_ID).toBe("alpaca.paper.keyId");
-    expect(SETTINGS_KEYS.LIVE_GLOBALLY_ENABLED).toBe("live.globallyEnabled");
     expect(SETTINGS_KEYS.MIMO_BASE_URL).toBe("ai.mimo.baseUrl");
   });
 });

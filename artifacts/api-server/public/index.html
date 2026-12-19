@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="cockpit-token" content="__COCKPIT_TOKEN__">
+<title>AI Trading Engine</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    AI Trading Engine
+  </h1>
+  <div class="badges">
+    <span class="badge" id="mode"><span class="dot" id="modedot"></span><span id="modetxt">Loading</span></span>
+    <span class="badge" id="clock">&nbsp;</span>
+    <button class="danger sm" id="kill" title="Pause every bot now">Stop all bots</button>
+  </div>
+</header>
+
+<div class="banner" id="demobanner" hidden>
+  <span class="banner-dot" aria-hidden="true"></span>
+  <span id="demobanner-text">Demo mode: simulated account, sample data</span>
+  <button class="linkish" data-goto="settings">Connect a paper account</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab on" role="tab" data-t="overview" aria-selected="true">Overview</button>
+  <button class="tab" role="tab" data-t="lab" aria-selected="false">Backtest Lab</button>
+  <button class="tab" role="tab" data-t="bots" aria-selected="false">Bots</button>
+  <button class="tab" role="tab" data-t="journal" aria-selected="false">Journal</button>
+  <button class="tab" role="tab" data-t="chat" aria-selected="false">Chat</button>
+  <button class="tab" role="tab" data-t="settings" aria-selected="false">Settings</button>
+  <button class="tab" role="tab" data-t="guide" aria-selected="false">Guide</button>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="panel on" id="overview" role="tabpanel">
+  <div class="row">
+    <div class="card"><div class="k" id="equity-label">Account equity</div><div class="v" id="equity">&nbsp;</div><div class="mut" id="cash">&nbsp;</div></div>
+    <div class="card"><div class="k">Bots running</div><div class="v" id="botcount">&nbsp;</div><div class="mut">Each bot has its own budget</div></div>
+    <div class="card">
+      <div class="k">Account risk used <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Worst-case loss of every open spread, added up, against the account cap. New trades stop when the cap is reached.">?</span></div>
+      <div class="v sm" id="govtxt">&nbsp;</div>
+      <div class="meter"><div id="govbar"></div></div>
+    </div>
+  </div>
+  <div class="card full mt">
+    <div class="row between">
+      <div class="hd">Equity</div>
+      <button class="ghost sm" id="runall">Run all bots once</button>
+    </div>
+    <div class="chart-box"><canvas id="chart" aria-label="Account equity over time" role="img"></canvas><div class="chart-tip" id="chart-tip" hidden></div></div>
+    <div class="cycle-log" id="runmsg" aria-live="polite"></div>
+  </div>
+  <div class="card full mt research" id="research">
+    <div class="row between">
+      <div>
+        <div class="hd">Included research</div>
+        <div class="mut" id="research-sub">&nbsp;</div>
+      </div>
+      <button class="ghost sm" data-goto="lab">Open the Lab</button>
+    </div>
+    <div class="split" id="research-split" aria-hidden="true"><div class="split-pass"></div></div>
+    <div class="research-legend" id="research-legend"></div>
+  </div>
+</section>
+
+<!-- BACKTEST LAB -->
+<section class="panel" id="lab" role="tabpanel">
+  <div class="card full">
+    <div class="row between">
+      <div>
+        <div class="hd">Included results</div>
+        <div class="mut" id="inc-sub">&nbsp;</div>
+      </div>
+      <div class="filters">
+        <select id="inc_market" aria-label="Market"><option value="">All markets</option><option value="option">Options</option><option value="equity">Stocks</option><option value="crypto">Crypto</option></select>
+        <select id="inc_verdict" aria-label="Gate"><option value="">Pass and fail</option><option value="pass">Passed the gate</option><option value="fail">Failed the gate</option></select>
+      </div>
+    </div>
+    <div class="inc-why">These are pass or fail verdicts only. Return figures are left out. Open a run and press Run again to run the same strategy yourself and see every number for your run.</div>
+    <div class="note">A backtest is not a forecast. Each run replays a strategy on past prices, with fees and slippage taken out.</div>
+    <div class="tbl-wrap"><table class="inc-table stack" id="inctbl"><thead><tr>
+      <th>Symbol</th><th>Strategy</th><th>Bars</th><th>Period</th><th class="num">Trades</th><th class="num">Max DD</th><th>Checks <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Trades, profit factor, average result per trade, max drawdown and total return, in that order. A run passes the gate only when all five pass.">?</span></th><th>Gate</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="note" id="inc_empty" hidden>No included runs match these filters. Try another market or show pass and fail.</div>
+    <div class="row between mt-s"><span class="mut" id="inc-count"></span><button class="ghost sm" id="inc_more" hidden>Show more</button></div>
+    <div id="inc_detail"></div>
+  </div>
+
+  <div class="card full mt" id="labform">
+    <div class="hd">Run a backtest <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Runs one long backtest per strategy, then cuts the result into recent windows to check whether it still works in recent months.">?</span></div>
+    <div class="note synth-note" id="lab_synth_note" hidden>No market data key is set, so the Lab uses generated prices for the synthetic symbols DEMO and DEMO/USD. They are not real market data.</div>
+    <div class="grid3 mt-s">
+      <div><label for="lab_asset">Market</label><select id="lab_asset"><option value="equity">Stocks</option><option value="crypto">Crypto</option><option value="option">Options (put credit spreads)</option></select></div>
+      <div><label for="lab_interval">Bar size</label><select id="lab_interval"><option value="15min">15 min</option><option value="5min">5 min</option><option value="1day">1 day</option></select></div>
+      <div><label for="lab_risk">Risk profile</label><select id="lab_risk"><option value="conservative">Conservative</option><option value="aggressive">Aggressive</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="lab_start">Start date</label><input type="date" id="lab_start"></div>
+      <div><label for="lab_end">End date</label><input type="date" id="lab_end"></div>
+    </div>
+    <label>Symbols</label>
+    <div class="multi-select" id="lab_symbols"></div>
+    <input id="lab_custom_symbols" placeholder="Other symbols, comma separated" aria-label="Other symbols">
+    <label for="lab_strat_mode">Strategies</label>
+    <select id="lab_strat_mode"><option value="auto">Test every strategy and pairs of them</option><option value="select">Pick strategies</option></select>
+    <div id="lab_strat_select" hidden><div class="multi-select" id="lab_strategies"></div></div>
+    <label for="lab_judge">Judge</label>
+    <select id="lab_judge"><option value="gate">Promotion gate only</option><option value="both">Gate, plus an AI comment</option></select>
+    <button id="lab_run" class="wide mt">Run backtest</button>
+    <div class="progress" id="lab_progress" hidden><div id="lab_progress_bar"></div></div>
+    <div class="note" id="lab_status" aria-live="polite"></div>
+  </div>
+  <div id="lab_results"></div>
+</section>
+
+<!-- BOTS -->
+<section class="panel" id="bots" role="tabpanel">
+  <div class="row">
+    <div class="card grow2">
+      <div class="row between">
+        <div class="hd">Your bots</div>
+        <button class="ghost sm" id="seed_picks" hidden>Load core watchlist</button>
+      </div>
+      <div class="cap-line" id="capline"></div>
+      <div class="tbl-wrap"><table class="stack" id="bottbl"><thead><tr><th>Bot</th><th>Budget</th><th class="num">Open</th><th class="num">P&amp;L</th><th>State</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="note" id="botnote" hidden>No bots yet. Create one with the form.</div>
+    </div>
+    <div class="card side">
+      <div class="hd">Create a bot</div>
+      <label for="f_name">Name</label><input id="f_name" value="My put spreads" maxlength="40">
+      <div class="grid2">
+        <div><label for="f_symbol">Symbol</label><input id="f_symbol" value="SPY" maxlength="12"></div>
+        <div><label for="f_stake">Budget (USD)</label><input id="f_stake" type="number" min="100" step="100" value="10000"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="f_mode">Mode</label><select id="f_mode"><option value="directed">This symbol</option><option value="auto">Auto, arm first</option></select></div>
+        <div><label for="f_risk">Risk profile</label><select id="f_risk"><option value="conservative">Conservative</option><option value="aggressive">Aggressive</option></select></div>
+      </div>
+      <button id="create" class="wide mt">Create bot</button>
+      <div class="note" id="createmsg">Bots can only trade put credit spreads, the one strategy that passed validation. New bots start paused.</div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="panel" id="journal" role="tabpanel">
+  <div class="card full">
+    <div class="row between"><div class="hd">Trade journal</div><div class="chips" id="jsummary"></div></div>
+    <div class="tbl-wrap"><table class="stack" id="jtbl"><thead><tr><th>Opened</th><th>Bot</th><th>Symbol</th><th class="num">Spreads</th><th class="num">Credit</th><th>Closed</th><th class="num">P&amp;L</th></tr></thead><tbody></tbody></table></div>
+    <div class="note" id="jnote" hidden>No trades yet.</div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section class="panel" id="chat" role="tabpanel">
+  <div class="card full">
+    <div class="row between">
+      <div class="hd">Chat <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Ask about the engine, the gate or your bots. It never places orders.">?</span></div>
+      <select id="chat_provider" aria-label="AI provider" class="narrow">
+        <option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option>
+        <option value="openrouter">OpenRouter</option><option value="deepseek">DeepSeek</option><option value="mimo">MiMo</option><option value="custom">Local model</option>
+      </select>
+    </div>
+    <div class="note" id="chat_demo_note" hidden>No AI key is set, so answers are fixed demo replies about how the engine works. Add a key in Settings to talk to a real model.</div>
+    <div class="chat-box" id="chatbox" aria-live="polite"><div class="chat-msg ai">Ask how the gate works, what the risk cap does or how arming picks a strategy.</div></div>
+    <div class="chips mt-s" id="chat_suggest">
+      <button class="chip" data-q="What does the promotion gate check?">What does the gate check?</button>
+      <button class="chip" data-q="How does the risk cap work?">How does the risk cap work?</button>
+      <button class="chip" data-q="How does arming an auto bot work?">How does arming work?</button>
+      <button class="chip" data-q="What is demo mode?">What is demo mode?</button>
+    </div>
+    <form class="chat-input" id="chatform"><input id="chatinput" placeholder="Ask about the engine" aria-label="Message" maxlength="2000" autocomplete="off"><button id="chatsend">Send</button></form>
+    <div class="mut tiny" id="chatcost"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="panel" id="settings" role="tabpanel">
+  <div class="row">
+    <div class="card">
+      <div class="hd">Broker</div>
+      <div class="conn" id="conn"></div>
+      <div class="note" id="conn_help"></div>
+      <div class="danger-zone">
+        <div class="k">Open orders</div>
+        <p class="mut small">Starting the dashboard never touches your orders. Use this only when you want every open paper order gone.</p>
+        <button class="danger sm" id="cancel_orders">Cancel open paper orders</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd">Market data</div>
+      <div class="conn" id="data_status"></div>
+      <div class="note">The Backtest Lab reads Alpha Vantage. Put <code>ALPHA_VANTAGE_API_KEY</code> in <code>.env</code> and restart. Without it the Lab runs on synthetic prices.</div>
+      <button class="ghost sm mt-s" id="s_av_test">Test market data key</button>
+      <div class="note" id="s_av_msg" aria-live="polite"></div>
+      <hr>
+      <div class="hd">Defaults</div>
+      <label for="s_risk_profile">Risk profile for new bots</label>
+      <select id="s_risk_profile"><option value="conservative">Conservative</option><option value="aggressive">Aggressive</option></select>
+      <button class="ghost sm mt-s" id="s_risk_save">Save default</button>
+    </div>
+    <div class="card">
+      <div class="hd">AI keys</div>
+      <p class="mut small">Optional, for the Chat tab and AI comments in the Lab. Keys are encrypted on this computer.</p>
+      <div id="ai_fields"></div>
+      <details class="mt-s"><summary>MiMo and local model settings</summary>
+        <label for="s_mimo_url">MiMo base URL</label><input id="s_mimo_url" placeholder="https://example.com/v1">
+        <label for="s_mimo_model">MiMo model</label><input id="s_mimo_model">
+        <label for="s_custom_url">Local model base URL</label><input id="s_custom_url" placeholder="http://localhost:1234/v1">
+        <label for="s_custom_model">Local model name</label><input id="s_custom_model">
+      </details>
+      <div class="row mt-s gap-s"><button class="ghost sm" id="s_ai_save">Save AI keys</button><button class="ghost sm" id="s_ai_test">Test AI keys</button></div>
+      <div class="note" id="s_ai_msg" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section class="panel" id="guide" role="tabpanel">
+  <div class="card full guide">
+    <div class="hd">How it works</div>
+    <p>Bots trade one strategy: put credit spreads. A spread sells a put below the current price and buys a cheaper one further down, so the most it can lose is known when it opens. A bot closes a spread when it has kept half the credit, when the loss reaches twice the credit, or once expiry is 21 days away.</p>
+    <p>Every strategy has to pass the promotion gate in the Backtest Lab before a bot can trade it. Above the bots, a governor adds up the worst-case loss of all open spreads and blocks new trades when the account cap is reached.</p>
+    <div class="hd mt">Verdicts</div>
+    <div class="tbl-wrap verdicts"><table><tbody>
+      <tr><td><span class="pill strong">strong</span></td><td>The full run passes the gate, and the last 1 and 3 months pass their own checks without a loss. Only strong strategies can be armed.</td></tr>
+      <tr><td><span class="pill decaying">decaying</span></td><td>The full run passes, but the last 1 or 3 months lost money or failed their own checks.</td></tr>
+      <tr><td><span class="pill stale">recent only</span></td><td>The full run fails, but a recent window (the last 1, 3 or 12 months) has trades and passes its own checks. It may only work lately, so it cannot be armed.</td></tr>
+      <tr><td><span class="pill weak">weak</span></td><td>Everything else: the full run fails and no recent window with trades passes either.</td></tr>
+    </tbody></table></div>
+    <div class="hd mt">Demo and paper</div>
+    <p>With no keys the dashboard runs a simulated account on made-up prices, stored in <code>demo.db</code>. Each click on "Run one simulated day" moves the clock forward one trading day. With Alpaca paper keys in <code>.env</code> it trades your paper account instead and keeps its journal in <code>engine.db</code>. Live accounts are refused.</p>
+    <div class="hd mt">Where your data lives</div>
+    <p>Everything stays in SQLite files on this computer. There are no accounts and nothing is sent anywhere except the requests to Alpaca, Alpha Vantage and any AI provider you set up.</p>
+  </div>
+</section>
+
+<p class="disclaimer">Research and paper trading software. Nothing here is investment advice.</p>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="hd" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions"><button class="ghost" id="modal-cancel">Cancel</button><button id="modal-ok">OK</button></div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

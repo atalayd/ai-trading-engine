@@ -11,35 +11,35 @@ export interface UniverseEntry {
 
 export const EQUITY_UNIVERSE: UniverseEntry[] = [
   // ETFs (liquid + optionable + sector diversity)
-  { symbol: "SPY", assetClass: "equity", optionable: true, note: "S&P 500 ETF — most liquid" },
-  { symbol: "QQQ", assetClass: "equity", optionable: true, note: "Nasdaq 100 ETF — tech heavy" },
-  { symbol: "IWM", assetClass: "equity", optionable: true, note: "Russell 2000 — small caps" },
+  { symbol: "SPY", assetClass: "equity", optionable: true, note: "S&P 500 ETF" },
+  { symbol: "QQQ", assetClass: "equity", optionable: true, note: "Nasdaq 100 ETF" },
+  { symbol: "IWM", assetClass: "equity", optionable: true, note: "Russell 2000 small caps ETF" },
   { symbol: "DIA", assetClass: "equity", optionable: true, note: "Dow 30 ETF" },
   { symbol: "SMH", assetClass: "equity", optionable: true, note: "Semiconductor ETF" },
   { symbol: "XLF", assetClass: "equity", optionable: true, note: "Financial sector ETF" },
   { symbol: "XLE", assetClass: "equity", optionable: true, note: "Energy sector ETF" },
-  { symbol: "GLD", assetClass: "equity", optionable: true, note: "Gold ETF — safe haven" },
+  { symbol: "GLD", assetClass: "equity", optionable: true, note: "Gold ETF" },
   // Mega-cap stocks (deep option chains)
-  { symbol: "AAPL", assetClass: "equity", optionable: true, note: "Apple — consumer tech" },
-  { symbol: "MSFT", assetClass: "equity", optionable: true, note: "Microsoft — enterprise/AI" },
-  { symbol: "NVDA", assetClass: "equity", optionable: true, note: "Nvidia — AI/GPU leader" },
-  { symbol: "AMD", assetClass: "equity", optionable: true, note: "AMD — semiconductors" },
-  { symbol: "TSLA", assetClass: "equity", optionable: true, note: "Tesla — EV/energy" },
-  { symbol: "AMZN", assetClass: "equity", optionable: true, note: "Amazon — e-commerce/cloud" },
-  { symbol: "META", assetClass: "equity", optionable: true, note: "Meta — social/AI" },
-  { symbol: "GOOGL", assetClass: "equity", optionable: true, note: "Alphabet — search/AI" },
-  { symbol: "INTC", assetClass: "equity", optionable: true, note: "Intel — turnaround story" },
-  { symbol: "DELL", assetClass: "equity", optionable: true, note: "Dell — turnaround/AI servers" },
+  { symbol: "AAPL", assetClass: "equity", optionable: true, note: "Apple" },
+  { symbol: "MSFT", assetClass: "equity", optionable: true, note: "Microsoft" },
+  { symbol: "NVDA", assetClass: "equity", optionable: true, note: "Nvidia" },
+  { symbol: "AMD", assetClass: "equity", optionable: true, note: "AMD" },
+  { symbol: "TSLA", assetClass: "equity", optionable: true, note: "Tesla" },
+  { symbol: "AMZN", assetClass: "equity", optionable: true, note: "Amazon" },
+  { symbol: "META", assetClass: "equity", optionable: true, note: "Meta" },
+  { symbol: "GOOGL", assetClass: "equity", optionable: true, note: "Alphabet" },
+  { symbol: "INTC", assetClass: "equity", optionable: true, note: "Intel" },
+  { symbol: "DELL", assetClass: "equity", optionable: true, note: "Dell" },
 ];
 
 export const CRYPTO_UNIVERSE: UniverseEntry[] = [
   // Alpaca-supported, liquid, 24/7
-  { symbol: "BTC/USD", assetClass: "crypto", optionable: false, note: "Bitcoin — digital gold" },
-  { symbol: "ETH/USD", assetClass: "crypto", optionable: false, note: "Ethereum — smart contracts" },
-  { symbol: "SOL/USD", assetClass: "crypto", optionable: false, note: "Solana — high-throughput L1" },
-  { symbol: "LTC/USD", assetClass: "crypto", optionable: false, note: "Litecoin — silver to BTC gold" },
-  { symbol: "AVAX/USD", assetClass: "crypto", optionable: false, note: "Avalanche — multi-chain L1" },
-  { symbol: "DOGE/USD", assetClass: "crypto", optionable: false, note: "Dogecoin — memecoin, high vol" },
+  { symbol: "BTC/USD", assetClass: "crypto", optionable: false, note: "Bitcoin" },
+  { symbol: "ETH/USD", assetClass: "crypto", optionable: false, note: "Ethereum" },
+  { symbol: "SOL/USD", assetClass: "crypto", optionable: false, note: "Solana" },
+  { symbol: "LTC/USD", assetClass: "crypto", optionable: false, note: "Litecoin" },
+  { symbol: "AVAX/USD", assetClass: "crypto", optionable: false, note: "Avalanche" },
+  { symbol: "DOGE/USD", assetClass: "crypto", optionable: false, note: "Dogecoin" },
 ];
 
 /** Full universe. */

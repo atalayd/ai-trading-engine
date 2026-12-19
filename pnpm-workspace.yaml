@@ -9,12 +9,10 @@ catalog:
 
 minimumReleaseAge: 1440
 
-onlyBuiltDependencies:
-  - '@swc/core'
-  - esbuild
-  - msw
-  - unrs-resolver
-
-overrides:
-  '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
-  rollup>@rollup/rollup-win32-x64-gnu: '-'
+# Packages allowed to run install scripts. The app has always run without the
+# scripts of the two set to false, and listing them stops the ignored-scripts
+# notice on a fresh install.
+allowBuilds:
+  esbuild: true
+  '@google/genai': false
+  protobufjs: false

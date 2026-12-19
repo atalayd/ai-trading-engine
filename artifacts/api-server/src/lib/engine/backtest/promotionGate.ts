@@ -1,7 +1,4 @@
-// The promotion gate: a strategy may only progress toward live capital if its
-// backtest clears EVERY threshold. This is the honest wall — a negative-expectancy
-// strategy (like the naive breakout that lost 99% on real BTC) fails here and never
-// trades real money. Pair with out-of-sample + Monte-Carlo before final promotion.
+// Every threshold must pass before a backtest qualifies for further review.
 
 export interface GateThresholds {
   minTrades: number;
@@ -34,6 +31,13 @@ export interface GateResult {
 
 export function evaluatePromotionGate(r: GateInput, t: GateThresholds = DEFAULT_GATE): GateResult {
   const reasons: string[] = [];
+  // A positive profit factor can be infinite when no trade lost money.
+  // The other measurements must be finite before any thresholds are compared.
+  if (!Number.isInteger(r.tradeCount) || !Number.isFinite(r.maxDrawdownPct) ||
+      r.maxDrawdownPct < 0 || !Number.isFinite(r.totalReturnPct) ||
+      (r.expectancyUsd != null && !Number.isFinite(r.expectancyUsd))) {
+    return { pass: false, reasons: ["invalid backtest measurements"] };
+  }
   if (r.tradeCount < t.minTrades) reasons.push(`too few trades: ${r.tradeCount} < ${t.minTrades}`);
   if (!(r.profitFactor != null && r.profitFactor >= t.minProfitFactor)) {
     reasons.push(`profit factor ${r.profitFactor ?? "n/a"} < ${t.minProfitFactor}`);

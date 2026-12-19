@@ -131,9 +131,6 @@ export class SettingsStore {
 export const SETTINGS_KEYS = {
   ALPACA_PAPER_KEY_ID: "alpaca.paper.keyId",
   ALPACA_PAPER_SECRET: "alpaca.paper.secretKey",
-  ALPACA_LIVE_KEY_ID: "alpaca.live.keyId",
-  ALPACA_LIVE_SECRET: "alpaca.live.secretKey",
-  LIVE_GLOBALLY_ENABLED: "live.globallyEnabled",
   DEFAULT_RISK_PROFILE: "default.riskProfile",
   MIMO_BASE_URL: "ai.mimo.baseUrl",
   MIMO_MODEL: "ai.mimo.model",

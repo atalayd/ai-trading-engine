@@ -1,8 +1,17 @@
-import { describe, it, expect } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+import { describe, it, expect, vi } from "vitest";
+import { getDailyAdjusted, getIntraday } from "../../../data/alphaVantage.js";
 import { Store } from "../../../storage/sqliteStore.js";
-import { runLab, type LabRequest } from "../lab.js";
+import { runLab, monteCarloShuffle, type LabRequest } from "../lab.js";
 import { getAllStrategies, getStrategiesForAsset, createEnsembleCombinations, getStrategyById, isVolPremiumStrategy, VOL_PREMIUM_STRATEGY_ID } from "../../strategies/registry.js";
+
+// Cache misses in these tests must never use a developer's provider credentials.
+vi.mock("../../../data/alphaVantage.js", () => ({
+  getDailyAdjusted: vi.fn(async () => []),
+  getIntraday: vi.fn(async () => []),
+  getCryptoIntraday: vi.fn(async () => []),
+  getHistoricalOptions: vi.fn(async () => []),
+}));
+vi.mock("../../ai/localLlm.js", () => ({ askAi: vi.fn() }));
 
 function makeStore(): Store {
   return new Store(":memory:");
@@ -80,6 +89,46 @@ describe("strategy registry", () => {
 });
 
 describe("runLab", () => {
+  const equityRequest: LabRequest = {
+    assetClass: "equity",
+    symbols: ["SAMPLE"],
+    strategies: ["momentum"],
+    startISO: "2024-01-31T00:00:00Z",
+    endISO: "2024-03-01T23:59:59Z",
+    riskProfile: "conservative",
+    judgeMode: "gate",
+  };
+
+  it("fetches every touched calendar month even after a 31st and includes provider timestamps on day one", async () => {
+    const store = makeStore();
+    const intraday = vi.mocked(getIntraday);
+    intraday.mockResolvedValueOnce([
+      { t: "2024-01-30 15:45:00", o: 1, h: 1, l: 1, c: 1, v: 1 },
+      { t: "2024-01-31 09:30:00", o: 1, h: 1, l: 1, c: 1, v: 1 },
+    ]);
+    const result = await runLab(store, equityRequest);
+    expect(result.dataCompletenessPct).toBe(0);
+    expect(intraday.mock.calls.map((args) => args[2]?.month)).toEqual(["2024-01", "2024-02", "2024-03"]);
+    expect(store.getBars("SAMPLE", "15min").map((bar) => bar.t)).toEqual(["2024-01-31 09:30:00"]);
+  });
+
+  it("includes the first daily bar on both a cache miss and a cache hit", async () => {
+    const store = makeStore();
+    const daily = vi.mocked(getDailyAdjusted);
+    const bars = Array.from({ length: 51 }, (_, i) => ({
+      t: new Date(Date.UTC(2024, 0, 30 + i)).toISOString().slice(0, 10),
+      o: 100, h: 101, l: 99, c: 100, v: 20,
+    }));
+    daily.mockResolvedValueOnce(bars);
+    const request = { ...equityRequest, interval: "1day" as const, endISO: "2024-03-20T23:59:59Z" };
+    for (let run = 0; run < 2; run++) {
+      const result = await runLab(store, request);
+      expect(result.results[0]?.equityCurve).toHaveLength(50);
+      expect(result.results[0]?.equityCurve[0]?.t).toBe("2024-01-31");
+    }
+    expect(daily).toHaveBeenCalledTimes(1);
+  });
+
   it("returns empty results when no bars are cached", async () => {
     const store = makeStore();
     const req: LabRequest = {
@@ -195,5 +244,26 @@ describe("runLab", () => {
     expect(typeof report.verdict).toBe("string");
     expect(typeof report.recencyHealthy).toBe("boolean");
     expect(typeof report.overallPass).toBe("boolean");
+  });
+});
+
+describe("monteCarloShuffle", () => {
+  const trades = [120, -80, 45, 60, -150, 90, 30, -20, 75, 10].map((pnlUsd) => ({ pnlUsd }));
+
+  it("spreads outcomes when trades are resampled", () => {
+    const mc = monteCarloShuffle(trades, 10_000);
+    expect(mc.p5ReturnPct).toBeLessThan(mc.p50ReturnPct);
+    expect(mc.p50ReturnPct).toBeLessThan(mc.p95ReturnPct);
+    expect(mc.pctAboveWater).toBeGreaterThan(0);
+    expect(mc.pctAboveWater).toBeLessThanOrEqual(100);
+  });
+
+  it("gives the same answer for the same seed", () => {
+    expect(monteCarloShuffle(trades, 10_000, 500, 7)).toEqual(monteCarloShuffle(trades, 10_000, 500, 7));
+  });
+
+  it("skips runs with too few trades to resample", () => {
+    expect(monteCarloShuffle(trades.slice(0, 4), 10_000).shuffleCount).toBe(1000);
+    expect(monteCarloShuffle(trades.slice(0, 4), 10_000).p50ReturnPct).toBe(0);
   });
 });

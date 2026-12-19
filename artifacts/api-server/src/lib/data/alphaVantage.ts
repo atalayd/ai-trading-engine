@@ -53,9 +53,9 @@ async function avJson(params: Record<string, string>): Promise<unknown> {
   const obj = asObj(json);
   // AV signals problems in-band rather than via HTTP status.
   if (obj["Note"] || obj["Information"]) {
-    throw new AlphaVantagePremiumGate(str(obj["Note"]) || str(obj["Information"]));
+    throw new AlphaVantagePremiumGate("Market data unavailable. Check the plan and request limits.");
   }
-  if (obj["Error Message"]) throw new AlphaVantageError(str(obj["Error Message"]));
+  if (obj["Error Message"]) throw new AlphaVantageError("Market data request rejected. Check the symbol and subscription.");
   return json;
 }
 
@@ -312,7 +312,7 @@ export function hasEarningsWithin(events: EarningEvent[], symbol: string, days: 
 export async function probeOptionsEntitlement(symbol = "AAPL"): Promise<{ ok: boolean; detail: string }> {
   try {
     const chain = await getHistoricalOptions(symbol);
-    if (chain.length === 0) return { ok: false, detail: "Empty option chain — tier may be gated to demo data" };
+    if (chain.length === 0) return { ok: false, detail: "Empty option chain. The key tier may only return demo data." };
     const withGreeks = chain.filter((c) => Number.isFinite(c.delta) && c.delta !== 0).length;
     return { ok: withGreeks > 0, detail: `Received ${chain.length} contracts, ${withGreeks} with greeks` };
   } catch (err) {

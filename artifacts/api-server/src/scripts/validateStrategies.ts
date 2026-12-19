@@ -37,7 +37,7 @@ async function main(): Promise<void> {
       const r = runBarStrategyBacktest({ bars: data, strategy: strat, riskLimits: AGGRESSIVE_LIMITS, startingEquity: 100_000, assetClass: "crypto" });
       const gate = evaluatePromotionGate(r);
       console.log(
-        `${name} ${label}: ret ${pad(r.totalReturnPct, 8)}%  trades ${pad(r.tradeCount, 4)}  win ${pad(r.winRatePct, 5)}%  PF ${pad(r.profitFactor ?? 0, 5)}  exp $${pad(r.expectancyUsd ?? 0, 7)}  maxDD ${pad(r.maxDrawdownPct, 5)}%  → ${gate.pass ? "PASS ✅" : "FAIL"}`,
+        `${name} ${label}: ret ${pad(r.totalReturnPct, 8)}%  trades ${pad(r.tradeCount, 4)}  win ${pad(r.winRatePct, 5)}%  PF ${pad(r.profitFactor ?? 0, 5)}  exp $${pad(r.expectancyUsd ?? 0, 7)}  maxDD ${pad(r.maxDrawdownPct, 5)}%  → ${gate.pass ? "PASS PASS" : "FAIL"}`,
       );
     }
     console.log("");

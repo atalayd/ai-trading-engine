@@ -5,7 +5,6 @@
 
 import type { Store, BotRow } from "../storage/sqliteStore.js";
 import { runLab, type LabRequest, type LabResult, type StrategyResult } from "./backtest/lab.js";
-import type { AlpacaKeys } from "../alpaca.js";
 import { DEFAULT_GATE } from "./backtest/promotionGate.js";
 
 export type ArmState = "unarmed" | "armed" | "no_edge";
@@ -39,7 +38,6 @@ export function migrateAutoMode(store: Store): void {
   addCol("riskProfile", "TEXT DEFAULT 'conservative'");
   addCol("armedStrategy", "TEXT");
   addCol("armState", "TEXT DEFAULT 'unarmed'");
-  addCol("liveEnabled", "INTEGER DEFAULT 0");
   addCol("lastBacktestJson", "TEXT");
 }
 
@@ -63,26 +61,25 @@ export function updateBotRiskProfile(store: Store, botId: string, riskProfile: s
   db.prepare("UPDATE bots SET riskProfile = ? WHERE id = ?").run(riskProfile, botId);
 }
 
-/** Update a bot's live enabled state. */
-export function updateBotLiveEnabled(store: Store, botId: string, liveEnabled: boolean): void {
-  const db = (store as unknown as { db: { prepare: (sql: string) => { run: (...args: unknown[]) => void } } }).db;
-  db.prepare("UPDATE bots SET liveEnabled = ? WHERE id = ?").run(liveEnabled ? 1 : 0, botId);
-}
-
 /** Arm a bot: run the Lab and pick the best strategy. */
 export async function armBot(
   store: Store,
-  keys: AlpacaKeys,
   botId: string,
-  onProgress?: (p: { done: number; total: number; label: string }) => void,
+  opts: {
+    onProgress?: (p: { done: number; total: number; label: string }) => void;
+    /** Runs before the Lab, e.g. to load the synthetic series in demo mode. */
+    prepareData?: (req: LabRequest) => void;
+    now?: Date;
+  } = {},
 ): Promise<ArmResult> {
   const bot = store.getBot(botId);
   if (!bot) throw new Error(`Bot ${botId} not found`);
 
   // Build the Lab request for this bot's asset/symbol
   // Default to 2 years of daily bars for the backtest
-  const endISO = new Date().toISOString();
-  const startDate = new Date();
+  const now = opts.now ?? new Date();
+  const endISO = now.toISOString();
+  const startDate = new Date(now);
   startDate.setFullYear(startDate.getFullYear() - 2);
   const startISO = startDate.toISOString();
 
@@ -93,19 +90,20 @@ export async function armBot(
     startISO,
     endISO,
     interval: bot.assetClass === "crypto" ? "15min" : "15min",
-    riskProfile: "conservative",
+    riskProfile: bot.riskProfile === "aggressive" ? "aggressive" : "conservative",
     judgeMode: "gate",
   };
 
   try {
-    const labResult = await runLab(store, req, onProgress);
+    opts.prepareData?.(req);
+    const labResult = await runLab(store, req, opts.onProgress);
 
     // Pick the best "strong" strategy by ALL-window Sharpe×PF
     let bestStrategy: string | null = null;
     let bestScore = -Infinity;
 
     for (const r of labResult.results) {
-      if (r.report.verdict !== "strong") continue;
+      if (!r.gateVerdict.pass || r.report.verdict !== "strong") continue;
       
       // Additional D.7 checks: Monte-Carlo robustness
       if (r.monteCarlo.pctAboveWater < 80) continue;
@@ -156,8 +154,8 @@ export async function armBot(
         labResult,
       };
     }
-  } catch (err) {
-    const reason = `Arming failed: ${err instanceof Error ? err.message : String(err)}`;
+  } catch {
+    const reason = "Arming failed. Check the market data settings and try again.";
     updateBotArmState(store, botId, "no_edge", null, JSON.stringify({ reason }));
     return {
       botId,

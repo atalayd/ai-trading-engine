@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-const PAPER_TRADING_BASE = "https://paper-api.alpaca.markets" as const;
-const LIVE_TRADING_BASE = "https://api.alpaca.markets" as const;
+export const PAPER_TRADING_BASE = "https://paper-api.alpaca.markets" as const;
 const DATA_BASE = "https://data.alpaca.markets" as const;
 
-export type AlpacaTradingMode = "paper" | "live";
+export type AlpacaTradingMode = "paper";
 
 export interface AlpacaKeys {
   keyId: string;
@@ -11,17 +10,11 @@ export interface AlpacaKeys {
   mode: AlpacaTradingMode;
 }
 
-function tradingBase(mode: AlpacaTradingMode): string {
-  return mode === "live" ? LIVE_TRADING_BASE : PAPER_TRADING_BASE;
-}
-
-/**
- * Live trading is only permitted when explicitly running in production, or when a
- * developer deliberately opts in via ALLOW_LIVE_LOCAL=true. Everything else —
- * including an unset NODE_ENV — is forced to paper, honoring "paper by default".
- */
-function liveTradingAllowedInEnv(): boolean {
-  return process.env["NODE_ENV"] === "production" || process.env["ALLOW_LIVE_LOCAL"] === "true";
+/** Validate at the network boundary, including callers outside TypeScript. */
+export function assertPaperKeys(keys: AlpacaKeys): void {
+  if (keys?.mode !== "paper" || !keys.keyId?.startsWith("PK") || !keys.secretKey?.trim()) {
+    throw new Error("Only configured Alpaca paper credentials are accepted.");
+  }
 }
 
 function authHeaders(keys: AlpacaKeys): Record<string, string> {
@@ -33,25 +26,30 @@ function authHeaders(keys: AlpacaKeys): Record<string, string> {
 }
 
 async function call<T>(
-  base: string,
+  base: typeof PAPER_TRADING_BASE | typeof DATA_BASE,
   path: string,
   keys: AlpacaKeys,
   init: RequestInit = {},
 ): Promise<T> {
-  const res = await fetch(`${base}${path}`, {
-    ...init,
-    headers: { ...authHeaders(keys), ...(init.headers as Record<string, string> | undefined) },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Alpaca ${res.status}: ${text}`);
+  assertPaperKeys(keys);
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      ...init,
+      redirect: "error",
+      headers: authHeaders(keys),
+    });
+  } catch {
+    throw new Error("Alpaca request failed. Check your connection.");
   }
+  // A provider's error body can contain request or account details.
+  if (!res.ok) throw new Error(`Alpaca request failed (HTTP ${res.status}).`);
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
-}
-
-function trading(keys: AlpacaKeys): string {
-  return tradingBase(keys.mode);
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new Error("Alpaca returned an unreadable response.");
+  }
 }
 
 export interface AlpacaAccount {
@@ -70,7 +68,7 @@ export interface AlpacaAccount {
 }
 
 export async function getAccount(keys: AlpacaKeys) {
-  return call<AlpacaAccount>(trading(keys), "/v2/account", keys);
+  return call<AlpacaAccount>(PAPER_TRADING_BASE, "/v2/account", keys);
 }
 
 export interface AlpacaClock {
@@ -81,7 +79,7 @@ export interface AlpacaClock {
 }
 
 export async function getClock(keys: AlpacaKeys) {
-  return call<AlpacaClock>(trading(keys), "/v2/clock", keys);
+  return call<AlpacaClock>(PAPER_TRADING_BASE, "/v2/clock", keys);
 }
 
 export interface AlpacaPosition {
@@ -97,7 +95,7 @@ export interface AlpacaPosition {
 }
 
 export async function listPositions(keys: AlpacaKeys) {
-  return call<AlpacaPosition[]>(trading(keys), "/v2/positions", keys);
+  return call<AlpacaPosition[]>(PAPER_TRADING_BASE, "/v2/positions", keys);
 }
 
 export interface ClosePositionResult {
@@ -108,7 +106,7 @@ export interface ClosePositionResult {
 
 export async function closePosition(keys: AlpacaKeys, symbol: string) {
   return call<unknown>(
-    trading(keys),
+    PAPER_TRADING_BASE,
     `/v2/positions/${encodeURIComponent(symbol)}`,
     keys,
     { method: "DELETE" },
@@ -117,7 +115,7 @@ export async function closePosition(keys: AlpacaKeys, symbol: string) {
 
 export async function closeAllPositions(keys: AlpacaKeys, cancelOrders = true) {
   return call<ClosePositionResult[]>(
-    trading(keys),
+    PAPER_TRADING_BASE,
     `/v2/positions?cancel_orders=${cancelOrders}`,
     keys,
     { method: "DELETE" },
@@ -140,14 +138,18 @@ export interface AlpacaOrder {
 
 export async function listOrders(keys: AlpacaKeys, limit = 50) {
   return call<AlpacaOrder[]>(
-    trading(keys),
+    PAPER_TRADING_BASE,
     `/v2/orders?status=all&limit=${limit}&direction=desc&nested=true`,
     keys,
   );
 }
 
-export async function cancelAllOrders(keys: AlpacaKeys) {
-  return call<unknown>(trading(keys), `/v2/orders`, keys, { method: "DELETE" });
+export async function cancelAllOrders(keys: AlpacaKeys): Promise<void> {
+  // A successful HTTP response may still contain individual cancellation failures.
+  const results = await call<{ status: number }[]>(PAPER_TRADING_BASE, "/v2/orders", keys, { method: "DELETE" });
+  if (!Array.isArray(results) || results.some((result) => !(result?.status >= 200 && result.status < 300))) {
+    throw new Error("Alpaca could not confirm cancellation of all paper orders.");
+  }
 }
 
 export interface PlaceOrderBody {
@@ -168,28 +170,24 @@ export interface PlaceOrderBody {
 }
 
 export async function placeOrder(keys: AlpacaKeys, body: PlaceOrderBody) {
-  // Belt-and-suspenders: never let a live order leave a non-production environment.
-  if (!liveTradingAllowedInEnv() && keys.mode === "live") {
-    throw new Error("Refusing to place a live order outside production (set ALLOW_LIVE_LOCAL=true to override)");
-  }
   // Idempotency: every order carries a client_order_id. Alpaca rejects a
   // duplicate id, so a network retry (or an accidental double-dispatch) cannot
   // submit the same order twice. Callers may pass a deterministic id to dedupe
   // a specific intent.
   const withId: PlaceOrderBody =
     body.client_order_id != null ? body : { ...body, client_order_id: randomUUID() };
-  return call<AlpacaOrder>(trading(keys), "/v2/orders", keys, {
+  return call<AlpacaOrder>(PAPER_TRADING_BASE, "/v2/orders", keys, {
     method: "POST",
     body: JSON.stringify(withId),
   });
 }
 
 export async function getOrder(keys: AlpacaKeys, orderId: string) {
-  return call<AlpacaOrder>(trading(keys), `/v2/orders/${encodeURIComponent(orderId)}`, keys);
+  return call<AlpacaOrder>(PAPER_TRADING_BASE, `/v2/orders/${encodeURIComponent(orderId)}`, keys);
 }
 
 export async function cancelOrder(keys: AlpacaKeys, orderId: string): Promise<unknown> {
-  return call<unknown>(trading(keys), `/v2/orders/${encodeURIComponent(orderId)}`, keys, { method: "DELETE" });
+  return call<unknown>(PAPER_TRADING_BASE, `/v2/orders/${encodeURIComponent(orderId)}`, keys, { method: "DELETE" });
 }
 
 export interface FillResult {
@@ -246,7 +244,7 @@ export interface AlpacaAsset {
 
 export async function listAssets(keys: AlpacaKeys, q: string, assetClass: "us_equity" | "crypto" = "us_equity") {
   const all = await call<AlpacaAsset[]>(
-    trading(keys),
+    PAPER_TRADING_BASE,
     `/v2/assets?status=active&asset_class=${assetClass}`,
     keys,
   );
@@ -399,6 +397,7 @@ export async function getSnapshotsBatch(
   symbols: string[],
   assetClass: "us_equity" | "crypto" = "us_equity",
 ): Promise<Record<string, SnapshotData>> {
+  assertPaperKeys(keys);
   if (symbols.length === 0) return {};
   try {
     if (assetClass === "crypto") {
@@ -435,6 +434,7 @@ export async function getNews(
   symbols: string[],
   limit = 10,
 ): Promise<AlpacaNewsItem[]> {
+  assertPaperKeys(keys);
   if (symbols.length === 0) return [];
   const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const params = new URLSearchParams({
@@ -480,7 +480,7 @@ export function evaluateMarginGuard(account: AlpacaAccount): MarginGuardResult {
   if (used > 0.5) {
     return {
       ok: true,
-      warning: `Account is using $${used.toFixed(2)} of margin. Helio will only use cash buying power; close margin positions for cleanest behaviour.`,
+      warning: `Account is using $${used.toFixed(2)} of margin. Check your paper account before placing orders.`,
       marginUsed: used,
       patternDayTrader: pdt,
       tradingBlocked: blocked,
@@ -538,7 +538,7 @@ export async function getOptionContracts(
   if (q.strikePriceLte != null) params.set("strike_price_lte", String(q.strikePriceLte));
   params.set("limit", String(q.limit ?? 100));
   const data = await call<{ option_contracts: AlpacaOptionContract[] | null }>(
-    trading(keys),
+    PAPER_TRADING_BASE,
     `/v2/options/contracts?${params.toString()}`,
     keys,
   );
@@ -563,13 +563,14 @@ export interface OptionSnapshot {
 /**
  * Latest quote/trade + greeks + IV for option contracts (data host).
  * `indicative` is the free, slightly delayed feed; pass `opra` only when the
- * account has the real-time OPRA subscription (recommended for live trading).
+ * account has the real-time OPRA subscription for real-time data.
  */
 export async function getOptionSnapshots(
   keys: AlpacaKeys,
   symbols: string[],
   feed: "indicative" | "opra" = "indicative",
 ): Promise<Record<string, OptionSnapshot>> {
+  assertPaperKeys(keys);
   if (symbols.length === 0) return {};
   const params = new URLSearchParams({ symbols: symbols.join(","), feed });
   try {
@@ -602,9 +603,6 @@ export interface MultiLegOrderBody {
 
 /** Place a multi-leg (mleg) option order. Alpaca fills all legs atomically. */
 export async function placeMultiLegOrder(keys: AlpacaKeys, body: MultiLegOrderBody): Promise<AlpacaOrder> {
-  if (!liveTradingAllowedInEnv() && keys.mode === "live") {
-    throw new Error("Refusing to place a live order outside production (set ALLOW_LIVE_LOCAL=true to override)");
-  }
   const payload = {
     order_class: "mleg",
     qty: String(body.qty),
@@ -619,7 +617,7 @@ export async function placeMultiLegOrder(keys: AlpacaKeys, body: MultiLegOrderBo
     })),
     client_order_id: body.client_order_id ?? randomUUID(),
   };
-  return call<AlpacaOrder>(trading(keys), "/v2/orders", keys, {
+  return call<AlpacaOrder>(PAPER_TRADING_BASE, "/v2/orders", keys, {
     method: "POST",
     body: JSON.stringify(payload),
   });

@@ -58,6 +58,14 @@ describe("buildVerticalSpread (bull put)", () => {
     expect(s!.winProbEstimate).toBeCloseTo(0.8, 6); // 1 − |−0.20|
   });
 
+  it("never pairs legs across expirations, even if another expiration is closer in strike", () => {
+    const chain = putChain();
+    const other = { ...chain[0]!, expiration: "2026-08-21", strike: 94, symbol: "other" };
+    const criteria = { type: "put" as const, targetShortDelta: 0.2 };
+    expect(buildVerticalSpread([...chain, other], criteria)?.longStrike).toBe(90);
+    expect(buildVerticalSpread([...chain.slice(1), other], criteria)).toBeNull();
+  });
+
   it("returns null when no real credit is available", () => {
     // Invert bids/asks so the further-OTM long costs more than the short collects.
     const weird = putChain().map((c) => (c.strike === 95 ? { ...c, bid: 0.1, ask: 0.2 } : c));

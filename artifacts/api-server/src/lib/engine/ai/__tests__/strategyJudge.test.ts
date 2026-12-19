@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { deterministicSuggestion, type JudgeInput } from "../strategyJudge";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { deterministicSuggestion, judgeStrategies, type JudgeInput } from "../strategyJudge";
+import { askAi } from "../localLlm";
+
+vi.mock("../localLlm", () => ({ askAi: vi.fn() }));
 
 function input(strategy: string, verdict: string, gatePass: boolean, allReturn: number, sharpe: number, pf: number): JudgeInput {
   return {
@@ -29,7 +32,30 @@ describe("deterministicSuggestion (gate-derived recommendation)", () => {
       input("ema_pullback", "weak", false, -4.6, -0.5, 0.34),
     ]);
     expect(s.useStrategies).toEqual([]);
-    expect(s.recommendation.toLowerCase()).toContain("don't trade");
+    expect(s.recommendation.toLowerCase()).toContain("should not trade");
     expect(s.confidence).toBe("high");
+  });
+});
+
+describe("judgeStrategies (AI comment)", () => {
+  const inputs = [input("vol_premium", "strong", true, 12, 1.1, 1.6), input("momentum", "weak", false, -3, -0.1, 0.8)];
+  beforeEach(() => { vi.mocked(askAi).mockReset(); });
+
+  it("asks the provider it is given and keeps only strategies that were tested", async () => {
+    vi.mocked(askAi).mockResolvedValue({
+      raw: "", tokensIn: 1, tokensOut: 1, costUsd: 0,
+      parsed: { recommendation: "Trade the put spreads.", useStrategies: ["vol_premium", "made_up"], confidence: "medium", rationale: "It passed." },
+    });
+    const s = await judgeStrategies("DEMO", inputs, "anthropic");
+    expect(vi.mocked(askAi).mock.calls[0]![2]).toMatchObject({ provider: "anthropic" });
+    expect(s.source).toBe("ai");
+    expect(s.useStrategies).toEqual(["vol_premium"]);
+  });
+
+  it("falls back to the gate summary when the provider fails", async () => {
+    vi.mocked(askAi).mockRejectedValue(new Error("network down"));
+    const s = await judgeStrategies("DEMO", inputs, "openai");
+    expect(s.source).toBe("fallback");
+    expect(s.useStrategies).toEqual(["vol_premium"]);
   });
 });
