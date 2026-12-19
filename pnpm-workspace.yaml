@@ -13,9 +13,6 @@ minimumReleaseAge: 1440
 # scripts of the two set to false, and listing them stops the ignored-scripts
 # notice on a fresh install.
 allowBuilds:
-  '@swc/core': true
   esbuild: true
-  msw: true
-  unrs-resolver: true
   '@google/genai': false
   protobufjs: false
