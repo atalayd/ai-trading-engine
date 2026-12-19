@@ -511,9 +511,11 @@ function rerunIncluded(run) {
     judgeMode: "gate",
   };
   $("#lab_asset").value = req.assetClass;
-  $("#lab_strat_mode").value = "select";
-  $("#lab_strat_select").hidden = false;
-  renderStrategyChips([run.strategy]);
+  // A combination has no chip of its own, so the form shows the mode that tests it, with its parts lit.
+  const combo = run.strategy.startsWith("ensemble_");
+  $("#lab_strat_mode").value = combo ? "auto" : "select";
+  $("#lab_strat_select").hidden = combo;
+  renderStrategyChips(combo ? run.strategy.slice(9).replace(/_2of\d+$/, "").split("+") : [run.strategy]);
   $("#lab_interval").value = req.interval;
   $("#lab_risk").value = req.riskProfile;
   $("#lab_start").value = req.startISO.slice(0, 10);
