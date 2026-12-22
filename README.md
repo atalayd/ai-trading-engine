@@ -15,7 +15,7 @@ My engine turned down 170 of the 173 backtests I ran, because a strategy has to 
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 26, "nodeSpacing": 22}}}%%
+%%{init: {"flowchart": {"rankSpacing": 26, "nodeSpacing": 22, "minNodeWidth": 60, "wrappingWidth": 200}}}%%
 flowchart LR
   Lab["Backtest<br/>Lab"] --> Gate["Five<br/>checks"]
   Gate -- fails --> No["Bots cannot<br/>trade it"]
@@ -23,8 +23,9 @@ flowchart LR
   Bot --> Cap["Account<br/>risk cap"]
   Cap -- room left --> Broker["Simulator or<br/>Alpaca paper"]
   Broker --> Journal[("SQLite<br/>journal")]
-  Journal ~~~ gap["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-  style gap fill:none,stroke:none
+  Journal ~~~ r1[" "] ~~~ r2[" "]
+  classDef room fill:none,stroke:none
+  class r1,r2 room
 ```
 
 A backtest replays a strategy on past prices to see what it would have done. The gate asks five things of each one, in this order:
