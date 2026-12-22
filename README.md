@@ -4,11 +4,11 @@ My engine turned down 170 of the 173 backtests I ran, because a strategy has to 
 
 ![173 backtests, drawn as tiles, move towards five checks. 29 stop at the trade count and 141 at profit factor. Three pass all five and turn green, and pointing at one shows it is a put credit spread on QQQ.](docs/gate.gif)
 
-[Try a one-minute version in your browser](https://www.atalaydurdu.com/#projects/ai-trading-engine). There is nothing to install and its data is made up. It is a simpler illustration with four checks, so run the app for the real 173.
+[Guess how many passed and run the checks in your browser](https://www.atalaydurdu.com/#projects/ai-trading-engine). There is nothing to install, and it uses the same 173 results.
 
 ## Things to try
 
-1. In the browser version, run all four strategies and see which ones reach the paper account. Watch the Dip buyer to the end.
+1. In the browser version, guess first, then run the checks. Pick NVDA afterwards and see where its 18 runs stopped.
 2. In the app, point at the red pile in front of Profit factor and look for a run that made hundreds of trades. The label says which checks it failed.
 3. Click a green tile, press Run again, and read the Recent windows table. The strategy runs on made-up prices with all its numbers showing, and one row does not pass. Find out why.
 
