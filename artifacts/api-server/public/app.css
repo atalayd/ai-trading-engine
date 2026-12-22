@@ -118,11 +118,39 @@ canvas{width:100%;height:220px;display:block}
 .cycle-log .line.closed{border-left-color:var(--good)}
 .cycle-log .line.error{border-left-color:var(--bad)}
 
-/* included research */
-.split{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#ff5c6c33;margin-top:12px}
-.split-pass{background:var(--good);width:0;transition:width .8s var(--ease-out)}
-.research-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)}
-.research-legend b{color:var(--fg)}
+/* the gate */
+.gate-head{align-items:flex-start}
+.gate-title{margin:0 0 2px;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+.gate-stage{position:relative;margin-top:14px;overflow:hidden}
+.g-post{position:absolute;width:3px;border-radius:2px;background:linear-gradient(180deg,#3aa0ff,#3aa0ff33)}
+.g-label{position:absolute;top:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.35;padding-right:2px}
+.g-name{font-weight:700;font-size:13px;white-space:nowrap}
+.g-need{color:var(--mut);font-size:11px}
+.g-count{font-size:12px;color:var(--mut);opacity:0;transition:opacity .45s var(--ease-out)}
+.g-count b{color:var(--fg);font-size:15px;font-variant-numeric:tabular-nums}
+.g-finish{position:absolute;top:0;display:flex;flex-direction:column;line-height:1.35}
+.g-finish .g-name{color:var(--good)}
+.g-who{font-size:12px;color:var(--fg);opacity:0;transition:opacity .45s var(--ease-out)}
+/* The finish label sits above the three tiles and wraps clear of them. */
+.gate-stage:not(.narrow) .g-who{position:absolute;left:44px;top:92px;width:130px;font-weight:600;line-height:1.45}
+.settled .g-count,.settled .g-who{opacity:1}
+button.g-tile{position:absolute;padding:0;border-radius:3px;background:#6f86ab;will-change:transform}
+button.g-tile:hover{filter:brightness(1.5)}
+button.g-tile.landed.fail{background:#7d3242}
+button.g-tile.landed.pass{background:var(--good);box-shadow:0 0 14px 2px #22c98a99}
+button.g-tile:focus-visible{outline:2px solid #fff;outline-offset:1px;z-index:2}
+.waiting button.g-tile{visibility:hidden}
+.gate-tip{display:flex;flex-direction:column;gap:2px;max-width:min(320px,calc(100vw - 16px))}
+.research .note{margin-top:12px}
+/* Stacked: each gate is a button with its pile above the bar. */
+.narrow button.g-gate,.narrow button.g-finish{position:absolute;left:0;width:100%;background:none;color:var(--fg);border:0;border-radius:0;padding:0;font-weight:400;text-align:left}
+.narrow button.g-gate{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto;align-content:start;align-items:baseline;gap:8px;padding-top:12px;border-bottom:3px solid #3aa0ff88}
+.narrow button.g-finish{display:flex;flex-direction:column;justify-content:flex-start;padding-top:12px}
+.narrow .g-count{text-align:right}
+.narrow button.g-tile{z-index:1}
+#gate_list{margin-top:12px;border-top:1px solid var(--bd);padding-top:12px}
+button.g-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:8px 0;padding:9px 11px;text-align:left;font-weight:400;background:var(--bg2);color:var(--fg);border:1px solid var(--bd)}
+.g-row span{font-size:12px}
 .nowrap{white-space:nowrap}
 .inc-table td.strat{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inc-why{margin-top:10px;font-size:13px;color:#cfdbec;max-width:780px}
@@ -219,6 +247,7 @@ tr.flash{background:#3aa0ff26}
   .actions{flex-wrap:wrap}
   .grid3{grid-template-columns:1fr}
   .row.between>.filters{width:100%}
+  .gate-title{font-size:19px}
   .filters select{flex:1}
   canvas{height:180px}
   .tf-table th:nth-child(4),.tf-table td:nth-child(4),.tf-table th:nth-child(7),.tf-table td:nth-child(7){display:none}
