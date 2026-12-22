@@ -50,6 +50,21 @@
       <div class="meter"><div id="govbar"></div></div>
     </div>
   </div>
+  <div class="card full mt research" id="research">
+    <div class="row between gate-head">
+      <div>
+        <h2 class="gate-title" id="gate-title">&nbsp;</h2>
+        <div class="mut" id="research-sub">&nbsp;</div>
+      </div>
+      <div class="row gap-s">
+        <button class="ghost sm" id="gate_replay">Replay</button>
+        <button class="ghost sm" data-goto="lab">Open the Lab</button>
+      </div>
+    </div>
+    <div class="gate-stage" id="gate_stage" role="group" aria-label="Included backtests at five gates. Arrow keys move between runs, Enter opens one."></div>
+    <div id="gate_list" hidden></div>
+    <div class="note">A backtest is not a forecast.</div>
+  </div>
   <div class="card full mt">
     <div class="row between">
       <div class="hd">Equity</div>
@@ -57,17 +72,6 @@
     </div>
     <div class="chart-box"><canvas id="chart" aria-label="Account equity over time" role="img"></canvas><div class="chart-tip" id="chart-tip" hidden></div></div>
     <div class="cycle-log" id="runmsg" aria-live="polite"></div>
-  </div>
-  <div class="card full mt research" id="research">
-    <div class="row between">
-      <div>
-        <div class="hd">Included research</div>
-        <div class="mut" id="research-sub">&nbsp;</div>
-      </div>
-      <button class="ghost sm" data-goto="lab">Open the Lab</button>
-    </div>
-    <div class="split" id="research-split" aria-hidden="true"><div class="split-pass"></div></div>
-    <div class="research-legend" id="research-legend"></div>
   </div>
 </section>
 
@@ -90,7 +94,7 @@
       <th>Symbol</th><th>Strategy</th><th>Bars</th><th>Period</th><th class="num">Trades</th><th class="num">Max DD</th><th>Checks <span class="q" tabindex="0" role="button" aria-label="Help" data-tip="Trades, profit factor, average result per trade, max drawdown and total return, in that order. A run passes the gate only when all five pass.">?</span></th><th>Gate</th>
     </tr></thead><tbody></tbody></table></div>
     <div class="note" id="inc_empty" hidden>No included runs match these filters. Try another market or show pass and fail.</div>
-    <div class="row between mt-s"><span class="mut" id="inc-count"></span><button class="ghost sm" id="inc_more" hidden>Show more</button></div>
+    <div class="row between mt-s"><span class="mut" id="inc-count"></span><button class="ghost sm" id="inc_more" hidden>Show more</button><button class="ghost sm" id="inc_all" hidden></button></div>
     <div id="inc_detail"></div>
   </div>
 
@@ -254,6 +258,8 @@
     <div class="modal-actions"><button class="ghost" id="modal-cancel">Cancel</button><button id="modal-ok">OK</button></div>
   </div>
 </div>
+<script src="/gate-logic.js"></script>
+<script src="/gate.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

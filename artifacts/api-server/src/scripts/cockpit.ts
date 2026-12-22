@@ -92,7 +92,14 @@ const app = createCockpitApp({
   included,
 });
 
-const server = app.listen(PORT, HOST, () => {
+// Express hands a failed start to this callback too. Without the exit, the bots' timer would run with no dashboard.
+const server = app.listen(PORT, HOST, (err?: NodeJS.ErrnoException) => {
+  if (err) {
+    console.error(err.code === "EADDRINUSE"
+      ? `Port ${PORT} is already in use. Set COCKPIT_PORT to another number and start again.`
+      : `Could not start the dashboard. ${errorMessage(err)}`);
+    process.exit(1);
+  }
   console.log(`AI Trading Engine is running at http://localhost:${PORT}`);
   console.log(connectionNote);
 });

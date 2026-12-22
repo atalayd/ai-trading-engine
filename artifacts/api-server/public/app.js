@@ -374,7 +374,7 @@ $("#runall").addEventListener("click", async (e) => {
   finally { btn.disabled = !STATUS.connected; btn.textContent = label; }
 });
 
-// ---------- included research ----------
+// ---------- included results ----------
 
 let INCLUDED;
 async function getIncluded() {
@@ -382,23 +382,12 @@ async function getIncluded() {
   return INCLUDED;
 }
 
-async function loadResearchCard() {
-  const inc = await getIncluded();
-  if (!inc) { $("#research").hidden = true; return; }
-  const runs = inc.runs;
-  const passed = runs.filter((r) => r.verdict === "pass").length;
-  const symbols = new Set(runs.map((r) => r.symbol)).size;
-  const from = runs.map((r) => r.period.from).sort()[0];
-  const to = runs.map((r) => r.period.to).sort().slice(-1)[0];
-  $("#research-sub").textContent = "Backtests from the developer's own research runs, " + fmtMonth(from) + " to " + fmtMonth(to) + ".";
-  $("#research-legend").innerHTML = "<span><b>" + runs.length + "</b> backtests</span><span><b>" + passed + "</b> passed the gate</span><span><b>" + (runs.length - passed) + "</b> failed</span><span><b>" + symbols + "</b> symbols</span>";
-  requestAnimationFrame(() => { $(".split-pass").style.width = (passed / runs.length) * 100 + "%"; });
-}
-
 // ---------- Backtest Lab: included results ----------
 
 let INC_LIMIT = 10;
 let INC_SEL = null;
+// Set when a run is opened from the gate on the Overview tab: the table shows only that one.
+let INC_ONLY = null;
 // Same order as the gate checks in the detail card.
 const INC_CHECKS = [["trades", "Trades"], ["profitFactor", "Profit factor"], ["expectancy", "Average result per trade"], ["maxDrawdown", "Max drawdown"], ["totalReturn", "Total return"]];
 function checksPassed(r) { return INC_CHECKS.filter(([k]) => r.checks[k].pass).length; }
@@ -406,7 +395,7 @@ function incFiltered(inc) {
   const market = $("#inc_market").value;
   const verdict = $("#inc_verdict").value;
   return inc.runs
-    .filter((r) => (!market || r.assetClass === market) && (!verdict || r.verdict === verdict))
+    .filter((r) => (INC_ONLY ? r.id === INC_ONLY : (!market || r.assetClass === market) && (!verdict || r.verdict === verdict)))
     .sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === "pass" ? -1 : 1) || checksPassed(b) - checksPassed(a) || a.symbol.localeCompare(b.symbol));
 }
 
@@ -449,14 +438,28 @@ async function renderIncluded() {
   });
   $("#inctbl").hidden = !rows.length;
   $("#inc_empty").hidden = rows.length > 0;
-  $("#inc-count").textContent = rows.length ? "Showing " + Math.min(INC_LIMIT, rows.length) + " of " + rows.length : "";
+  $("#inc-count").textContent = INC_ONLY ? "Showing the run you picked." : rows.length ? "Showing " + Math.min(INC_LIMIT, rows.length) + " of " + rows.length : "";
+  $("#inc_all").hidden = !INC_ONLY;
+  $("#inc_all").textContent = "Show all " + inc.runs.length;
   $("#inc_more").hidden = rows.length <= INC_LIMIT;
 }
 
 $("#inctbl tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest(".q")) selectIncluded(tr.dataset.id); });
 $("#inctbl tbody").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest(".q") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectIncluded(tr.dataset.id); } });
 $("#inc_more").addEventListener("click", () => { INC_LIMIT += 25; renderIncluded(); });
-["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 10; renderIncluded(); }));
+["#inc_market", "#inc_verdict"].forEach((s) => $(s).addEventListener("change", () => { INC_LIMIT = 10; INC_ONLY = null; renderIncluded(); }));
+$("#inc_all").addEventListener("click", () => { INC_ONLY = null; INC_LIMIT = 10; renderIncluded(); });
+
+async function openIncludedRun(id) {
+  INC_ONLY = id;
+  $("#inc_market").value = "";
+  $("#inc_verdict").value = "";
+  showTab("lab");
+  await renderIncluded();
+  await selectIncluded(id);
+  $("#inctbl tbody tr").focus({ preventScroll: true });
+  $("#inc-sub").closest(".card").scrollIntoView({ block: "start", behavior: REDUCED.matches ? "auto" : "smooth" });
+}
 
 // Included runs carry a measured value for trades and drawdown only; the other
 // checks are pass or fail.
@@ -1168,9 +1171,11 @@ window.addEventListener("resize", () => {
     STRATEGY_NAMES.vol_premium = "Put credit spreads";
     await loadStatus();
     pickChatProvider();
-    await Promise.all([loadEquity(true), loadResearchCard(), loadSettings()]);
+    await Promise.all([loadEquity(true), loadSettings()]);
     const initial = location.hash.slice(1);
     if (initial && $("#" + initial) && $("#" + initial).classList.contains("panel")) showTab(initial);
+    // After the first tab is chosen, so the gate only plays when its card is really on screen.
+    Gate.load(await getIncluded());
   } catch (err) {
     toast("Could not load the dashboard: " + err.message, "bad");
   }
