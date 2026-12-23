@@ -44,7 +44,7 @@ The AI can explain and comment but never touches an order. It answers questions 
 
 Live trading is ruled out in the code too. The Alpaca address is fixed to the paper endpoint, a live key or live address stops the app at startup, and no setting changes that.
 
-![A Lab run on a made-up symbol with its equity curve, results row and gate checks](docs/synthetic-run.png)
+![The Run a backtest form in the Lab, set to a made-up symbol with the promotion gate as the only judge](docs/run-backtest.png)
 
 ## Run it yourself
 
@@ -61,7 +61,7 @@ Then open http://localhost:8787. Set `COCKPIT_PORT` if that port is taken.
 
 With no `.env` file the app opens in demo mode. The account, its $100,000, the three example bots and the 80 trading days already played are simulated, and prices for the symbols DEMO and DEMO/USD are random numbers from a fixed seed. Press "Run one simulated day" to play the next one. The 173 verdicts on the Overview are from my own research, not made up.
 
-![The Overview tab in demo mode, with the simulated account and the five checks](docs/overview.png)
+![The Guide tab in demo mode, explaining how bots trade and what each verdict means](docs/demo-guide.png)
 
 `pnpm typecheck`, `pnpm test` and `pnpm build` run the checks.
 
