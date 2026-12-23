@@ -19,14 +19,13 @@ My engine turned down 170 of the 173 backtests I ran, because a strategy has to 
 flowchart TB
   Lab["Backtest<br/>Lab"] --> Gate["Five<br/>checks"]
   Gate -- fails --> No["Bots cannot<br/>trade it"]
-  Gate -- passes --> Chain
-  subgraph Chain[" "]
+  Gate -- passes --> Paper
+  subgraph Paper["Paper trading"]
     direction LR
     Bot["Bot sizes a<br/>put spread"] --> Cap["Account<br/>risk cap"]
     Cap -- room left --> Broker["Simulator or<br/>Alpaca paper"]
-    Broker --> Journal[("SQLite<br/>journal")]
   end
-  style Chain fill:none,stroke:none
+  Paper --> Journal[("SQLite<br/>journal")]
 ```
 
 A backtest replays a strategy on past prices to see what it would have done. The gate asks five things of each one, in this order:
