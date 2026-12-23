@@ -1,6 +1,6 @@
 // Real-data runner: wires the walk-forward vol-premium harness to Alpha Vantage
 // (chains) + SQLite (cache). Run: build to dist, then
-//   node --env-file=.env artifacts/api-server/dist/backtest.mjs
+//   node --env-file=.env apps/api-server/dist/backtest.mjs
 // Env knobs: BT_SYMBOL, BT_START, BT_END, BT_DB.
 import { Store } from "../lib/storage/sqliteStore.js";
 import { getDailyAdjusted, getHistoricalOptions } from "../lib/data/alphaVantage.js";

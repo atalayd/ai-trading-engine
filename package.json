@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "start": "pnpm build && pnpm -C artifacts/api-server run engine:cockpit",
-    "build": "pnpm -C artifacts/api-server run engine:build",
-    "typecheck": "pnpm -C artifacts/api-server run typecheck",
-    "test": "pnpm -C artifacts/api-server run test"
+    "start": "pnpm build && pnpm -C apps/api-server run engine:cockpit",
+    "build": "pnpm -C apps/api-server run engine:build",
+    "typecheck": "pnpm -C apps/api-server run typecheck",
+    "test": "pnpm -C apps/api-server run test"
   },
   "private": true,
   "engines": {

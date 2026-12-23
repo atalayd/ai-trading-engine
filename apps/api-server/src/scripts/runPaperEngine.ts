@@ -1,6 +1,6 @@
 // Local paper-trading engine for the vol-premium strategy. Runs a cycle
 // on a cadence during US market hours, on Alpaca PAPER.
-//   node --env-file=.env artifacts/api-server/dist/runPaperEngine.mjs
+//   node --env-file=.env apps/api-server/dist/runPaperEngine.mjs
 // Env: ENGINE_DB (default ./engine.db), ENGINE_INTERVAL_MIN (default 60),
 //      ENGINE_UNDERLYING (default SPY), TICK_ONCE=1 (run a single cycle and exit).
 import { Store } from "../lib/storage/sqliteStore.js";
