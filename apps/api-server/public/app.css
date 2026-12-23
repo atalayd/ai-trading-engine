@@ -234,6 +234,10 @@ tr.flash{background:#3aa0ff26}
   #bottbl th:nth-child(5){width:104px}#bottbl th:nth-child(6){width:268px}
   #bottbl .botname{white-space:normal;overflow-wrap:anywhere}
 }
+/* The bots table needs about 800px, so the form moves under it before the columns collapse. */
+@media (min-width:761px) and (max-width:1150px){
+  .card:has(#bottbl),.card:has(#bottbl)+.card.side{flex:1 1 100%}
+}
 @media (max-width:760px){
   .wrap{padding:14px}
   .tabs{flex-wrap:wrap;overflow:visible}
