@@ -40,7 +40,7 @@ Of the 173 runs, 29 stopped at the trade count and 141 at profit factor. The thr
 
 Bots size each trade from the win rate and the size of wins against losses, with hard limits of 1% or 3% of the bot's budget per trade. A cap on the worst-case loss of all open spreads blocks new trades at 10% or 25% of the account.
 
-The design decision I would defend is that the AI can explain and comment but never touches an order. It answers questions in Chat and adds a comment to Lab results, and in both places all the app takes from it is text to show you. It is given no tools, and the code that places orders does not call it. Arming a bot uses the fixed checks only. I did this because I can test a rule and replay it, and I cannot do that with a model's opinion.
+The AI can explain and comment but never touches an order. It answers questions in Chat and adds a comment to Lab results, and in both places all the app takes from it is text to show you. It is given no tools, and the code that places orders does not call it. Arming a bot uses the fixed checks only. I did this because I can test a rule and replay it, and I cannot do that with a model's opinion.
 
 Live trading is ruled out in the code too. The Alpaca address is fixed to the paper endpoint, a live key or live address stops the app at startup, and no setting changes that.
 
