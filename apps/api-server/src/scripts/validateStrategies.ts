@@ -1,6 +1,6 @@
 // Honest validation: run each crypto strategy over real Alpaca bars with an
 // in-sample / out-of-sample split, apply the promotion gate, print verdicts.
-//   node --env-file=.env artifacts/api-server/dist/validateStrategies.mjs
+//   node --env-file=.env apps/api-server/dist/validateStrategies.mjs
 import { Store, type BarRow } from "../lib/storage/sqliteStore.js";
 import { ensureCryptoBars } from "../lib/data/cryptoData.js";
 import { localAlpacaKeys } from "../lib/engine/localBroker.js";

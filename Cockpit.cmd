@@ -1,6 +1,6 @@
 @echo off
 title AI Trading Engine
-cd /d "%~dp0artifacts\api-server"
+cd /d "%~dp0apps\api-server"
 echo ============================================
 echo   AI Trading Engine
 echo ============================================

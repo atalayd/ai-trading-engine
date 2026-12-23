@@ -3,7 +3,7 @@
 // is honesty about the diversification lever — does pooling underlyings under one
 // equity pool + one risk budget smooth the drawdown / lift risk-adjusted return?
 // Run sequentially (never concurrent AV jobs — the 70/min limit is shared).
-//   node --env-file=.env artifacts/api-server/dist/backtestPortfolio.mjs
+//   node --env-file=.env apps/api-server/dist/backtestPortfolio.mjs
 // Env: BT_SYMBOLS (csv, default "SPY,QQQ"), BT_START, BT_END, BT_DB, BT_MIN_IVRANK.
 import { Store } from "../lib/storage/sqliteStore.js";
 import { getDailyAdjusted, getHistoricalOptions } from "../lib/data/alphaVantage.js";

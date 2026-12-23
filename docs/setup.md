@@ -34,6 +34,6 @@ The broker is a simulator. It prices a synthetic option chain with Black-Scholes
 
 ## Your data
 
-There are no user accounts. Each person runs their own copy on their own computer and keeps its data in local SQLite files. Demo data is in `artifacts/api-server/demo.db`, and a paper account's journal is in `engine.db` next to it. Delete `demo.db` to start the demo over.
+There are no user accounts. Each person runs their own copy on their own computer and keeps its data in local SQLite files. Demo data is in `apps/api-server/demo.db`, and a paper account's journal is in `engine.db` next to it. Delete `demo.db` to start the demo over.
 
 The dashboard listens on 127.0.0.1 only, and every request that changes something needs a token the page receives when it loads.
